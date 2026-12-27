@@ -1,20 +1,16 @@
 {
-  "build": 7,
-  "version": "1.0.7",
-  "runtime": "6ef831db20d9",
-  "apk": "https://github.com/ozeerux/weather-app/releases/download/v1.0.7/markhor-weather.apk",
+  "build": 9,
+  "version": "1.0.9",
+  "runtime": "2f15a991cdf9",
+  "apk": "https://github.com/ozeerux/weather-app/releases/download/v1.0.9/markhor-weather.apk",
   "notes": {
     "en": [
-      "New 3D markhor",
-      "Pack his bag every night and keep your streak",
-      "Climb from Peshawar to K2",
-      "Daily reminder at the time you choose"
+      "A Home screen widget: he wears the weather right now",
+      "Add it from the city menu with one tap"
     ],
     "ur": [
-      "نیا تھری ڈی مارخور",
-      "ہر رات بیگ تیار کریں اور سلسلہ برقرار رکھیں",
-      "پشاور سے کے ٹو تک چڑھائی",
-      "آپ کے چنے ہوئے وقت پر روزانہ یاد دہانی"
+      "ہوم اسکرین ویجٹ: ابھی کا موسم، مارخور کے لباس میں",
+      "شہر والے مینو سے ایک ٹیپ میں لگائیں"
     ]
   }
 }

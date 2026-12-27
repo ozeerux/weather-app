@@ -9,7 +9,7 @@ alive() { adb shell pidof "$APP" > /dev/null || { adb logcat -d | grep -A 30 "FA
 # tap "text": finds a button by its text or label and taps the middle of it
 tap() {
   for _ in 1 2 3 4 5; do
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+    adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > smoke/dump.txt 2>&1 || true
     xy=$(adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys, xml.etree.ElementTree as E
 try: root = E.fromstring(sys.stdin.read())
@@ -21,9 +21,11 @@ for n in root.iter("node"):
     if [ -n "$xy" ]; then adb shell input tap $xy; sleep 3; return; fi
     sleep 4
   done
-  shot "missing"; echo "::error::Could not find '$1' on screen"; exit 1
+  shot "missing"; adb shell cat /sdcard/ui.xml > smoke/ui.xml 2>/dev/null || true; adb logcat -d > smoke/log.txt; echo "::error::Could not find '$1' on screen"; exit 1
 }
 
+# The bare emulator image sometimes shows a system "not responding" box that covers the app.
+adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 adb logcat -c

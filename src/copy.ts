@@ -1,4 +1,4 @@
-import { Hour, Mood, Outlook, Place, isFog, isSnow } from './weather';
+import { type Hour, type Mood, type Outlook, type Place, isFog, isSnow } from './weather.ts';
 export type Lang = 'en' | 'ur';
 type T = Record<Lang, string>;
 const t = (en: string, ur: string): T => ({ en, ur });
@@ -115,6 +115,8 @@ export const UI = {
   none: t('No city found.', 'کوئی شہر نہیں ملا۔'), searchFail: t('Search needs internet.', 'تلاش کے لیے انٹرنیٹ چاہیے۔'),
   fail: t("I can't reach the weather. Check your internet.", 'موسم تک رسائی نہیں۔ انٹرنیٹ چیک کریں۔'), retry: t('Try again', 'دوبارہ کوشش'),
   offline: t('Offline. Showing the last forecast.', 'آف لائن۔ پچھلی پیشگوئی دکھا رہا ہوں۔'), loading: t('Looking outside…', 'باہر دیکھ رہا ہوں…'),
+  widget: t('Add the widget to your Home screen', 'ہوم اسکرین پر ویجٹ لگائیں'),
+  widgetHow: t('Touch and hold your Home screen, tap Widgets, then find Markhor Weather.', 'ہوم اسکرین کو دبا کر رکھیں، Widgets کھولیں اور Markhor Weather چنیں۔'),
   close: t('Close', 'بند کریں'), credit: t('Weather data by Open-Meteo.com (CC BY 4.0)', 'موسم کا ڈیٹا: Open-Meteo.com (CC BY 4.0)'),
 };
 const WD: Record<Lang, string[]> = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };

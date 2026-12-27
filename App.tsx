@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
@@ -13,7 +12,7 @@ import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { NotoNastaliqUrdu_600SemiBold } from '@expo-google-fonts/noto-nastaliq-urdu/600SemiBold';
 import { Chai, ClimbScreen, Peak, PackScreen } from './src/Climb';
-import { CITIES, G, Lang, lineFor, outlookText, sky, UI, weekday } from './src/copy';
+import { G, Lang, lineFor, outlookText, sky, UI, weekday } from './src/copy';
 import { addDays, Game, gameDay, liveStreak, NEW_GAME, Result, settle } from './src/game';
 import { Glass } from './src/Glass';
 import { Kid } from './src/Kid';
@@ -22,22 +21,20 @@ import { mix, paletteAt } from './src/palette';
 import { allowReminders, onReminderTap, planReminders } from './src/remind';
 import { native, Scene, Weather } from './src/Scene';
 import { Details, Places, Sheet, T } from './src/Sheets';
+import { cacheKey, FIRST, GAME, load, PREFS, Prefs, save } from './src/store';
 import { Timeline } from './src/Timeline';
 import { UpdateModal } from './src/UpdateModal';
+import { refreshWidget } from './src/widgetTask';
 import { deg, font, urdu } from './src/ui';
 import { fetchForecast, Forecast, hourAt, isFog, isNight, isSnow, isThunder, moodOf, nowAt, outlook, Place, tempAt } from './src/weather';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-type Prefs = { place: Place; lang: Lang; f: boolean };
-const PREFS = 'prefs.v1', GAME = 'game.v1', STALE = 30 * 60e3;
-const cacheKey = (p: Place) => `forecast.v1.${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
-const save = (k: string, v: unknown) => { AsyncStorage.setItem(k, JSON.stringify(v)).catch(() => {}); };
-async function load<V>(k: string): Promise<V | null> { try { const v = await AsyncStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } }
+const STALE = 30 * 60e3;
 
 export default function App() {
   const [fonts, fontError] = useFonts({ Baloo2_700Bold, Baloo2_800ExtraBold, Figtree_500Medium, Figtree_700Bold, NotoNastaliqUrdu_600SemiBold });
   const [prefs, setPrefs] = useState<Prefs | null>(null), [game, setGame] = useState<Game | null>(null), [first, setFirst] = useState(false);
-  useEffect(() => { load<Prefs>(PREFS).then(p => { setFirst(!p); setPrefs(p ?? { place: CITIES[0], lang: 'en', f: false }); }); load<Game>(GAME).then(g => setGame({ ...NEW_GAME, ...g })); }, []);
+  useEffect(() => { load<Prefs>(PREFS).then(p => { setFirst(!p); setPrefs(p ?? FIRST); }); load<Game>(GAME).then(g => setGame({ ...NEW_GAME, ...g })); }, []);
   const ready = (fonts || fontError) && prefs && game;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
@@ -101,6 +98,7 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
     if (r.result) { setResult(r.result); if (r.result.hit) setPoke(n => n + 1); }
   }, [nowDay, game]);
   useEffect(() => { planReminders(game, data, lang); }, [game.remind?.h, game.remind?.m, game.last, game.streak, data, lang]);
+  useEffect(() => { if (data) refreshWidget(prefs, data); }, [data, place, lang, f]);
   const setRemind = async (r: Game['remind']) => { if (r && !(await allowReminders().catch(() => false))) return false; setGame({ ...game, remind: r }); return true; };
 
   const current = useRef(at); current.current = at;

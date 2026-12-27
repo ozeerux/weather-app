@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { aqiName, CITIES, clockName, hourName, Lang, tips, UI } from './copy';
 import { Day, hourAt, moodOf, Place, searchPlaces } from './weather';
 import { BUILD } from './update';
+import { addWidget, canAddWidget } from './widgetTask';
 import { deg, font, urdu } from './ui';
 
 type Say = { lang: Lang; size?: number; bold?: boolean; color?: string; children: string; style?: any };
@@ -67,7 +68,7 @@ export function Places({ lang, f, place, onPlace, onLocate, onLang, onUnit }: Pl
         {busy ? <ActivityIndicator color="#fff" /> : <T lang={lang} bold color="#fff">{UI.mine[lang]}</T>}
       </Pressable>
       {!!note && <T lang={lang} color="#8d1c2d">{note}</T>}
-      <ScrollView style={{ maxHeight: 250 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ maxHeight: 200 }} keyboardShouldPersistTaps="handled">
         {list.map(p => <Pressable key={p.lat + ',' + p.lon} accessibilityRole="button" onPress={() => { Keyboard.dismiss(); onPlace(p); }} style={[s.city, { flexDirection: row }, p.name === place.name && p.lat === place.lat && { backgroundColor: '#f3e3cd' }]}>
           <T lang={lang === 'ur' && p.ur ? 'ur' : 'en'} bold>{(lang === 'ur' && p.ur) || p.name}</T>
           {!!p.region && <T lang="en" size={14} color="#566270" style={{ flexShrink: 1 }}>{p.region}</T>}
@@ -77,6 +78,7 @@ export function Places({ lang, f, place, onPlace, onLocate, onLang, onUnit }: Pl
         <Pick items={[['en', 'English'], ['ur', 'اردو']]} value={lang} onPick={v => onLang(v as Lang)} />
         <Pick items={[['c', '°C'], ['f', '°F']]} value={f ? 'f' : 'c'} onPick={v => onUnit(v === 'f')} />
       </View>
+      {canAddWidget && <Pressable style={s.widget} accessibilityRole="button" onPress={async () => { if (!(await addWidget())) setNote(UI.widgetHow[lang]); }}><T lang={lang} bold>{UI.widget[lang]}</T></Pressable>}
       <Pressable onPress={() => Linking.openURL('https://open-meteo.com/')} accessibilityRole="link"><T lang={lang} size={13} color="#566270">{UI.credit[lang]}</T></Pressable>
       {BUILD > 0 && <T lang="en" size={13} color="#566270" style={{ marginTop: -8 }}>{`Version 1.0.${BUILD}`}</T>}
     </View>
@@ -90,6 +92,7 @@ const s = StyleSheet.create({
   fact: { justifyContent: 'space-between', alignItems: 'center', gap: 16, minHeight: 44, borderBottomWidth: 1, borderColor: '#e9edf0' },
   input: { minHeight: 52, borderRadius: 16, backgroundColor: '#eef2f5', paddingHorizontal: 16, fontFamily: font.text, fontSize: 16, color: '#17222e' },
   mine: { minHeight: 52, borderRadius: 16, backgroundColor: '#b3293a', alignItems: 'center', justifyContent: 'center' },
+  widget: { minHeight: 48, borderRadius: 16, backgroundColor: '#f2b632', alignItems: 'center', justifyContent: 'center' },
   city: { minHeight: 48, borderRadius: 14, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'space-between', gap: 14 },
   pick: { flexDirection: 'row', backgroundColor: '#eef2f5', borderRadius: 16, padding: 4, flex: 1 },
   opt: { flex: 1, minHeight: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

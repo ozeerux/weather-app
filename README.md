@@ -39,6 +39,7 @@ npm run typecheck
 | `assets/kid/`, `src/kidImages.ts` | The markhor and his six looks |
 | `src/game.ts` | Streak, spare chai, climbing and reminder rules |
 | `src/Climb.tsx` | The packing screen and the mountain |
+| `src/Widget.tsx`, `src/widgetTask.tsx` | The Home screen widget and when it refreshes |
 | `src/remind.ts` | The nightly notification |
 | `src/Kid.tsx` | How he moves and jumps |
 | `src/Scene.tsx`, `src/palette.ts` | Sky, hills, rain, and colours by hour |

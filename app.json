@@ -50,6 +50,32 @@
           "icon": "./assets/notify.png",
           "color": "#b3293a"
         }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/Baloo2_800ExtraBold.ttf",
+            "./assets/fonts/Figtree_700Bold.ttf",
+            "./assets/fonts/NotoNastaliqUrdu_600SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Markhor",
+              "label": "Markhor Weather",
+              "description": "The weather now, worn by a markhor",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "300dp",
+              "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
       ]
     ]
   }

@@ -15,7 +15,7 @@ import re, sys, xml.etree.ElementTree as E
 try: root = E.fromstring(sys.stdin.read())
 except Exception: sys.exit()
 for n in root.iter("node"):
-    if sys.argv[1] in (n.get("text") or "") or sys.argv[1] in (n.get("content-desc") or ""):
+    if sys.argv[1].lower() in ((n.get("text") or "") + " " + (n.get("content-desc") or "")).lower():
         a, b, c, d = map(int, re.findall(r"-?\d+", n.get("bounds"))); print((a + c) // 2, (b + d) // 2); break
 ' "$1")
     if [ -n "$xy" ]; then adb shell input tap $xy; sleep 3; return; fi
@@ -47,4 +47,19 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 tap "Pack"; sleep 2
 shot 5-pack
 alive
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# the Home screen widget, added the way a person would
+tap "Change city"
+tap "Add the widget"
+shot 6-add-widget
+tap "Add to home screen"; sleep 3
+adb shell input keyevent KEYCODE_HOME; sleep 12
+shot 7-widget
+adb shell dumpsys appwidget > smoke/appwidget.txt
+python3 - "$APP" <<'P' || { echo "::error::The widget is not on the Home screen"; exit 1; }
+import sys
+s = open('smoke/appwidget.txt').read()
+sys.exit(0 if sys.argv[1] in s.split('Widgets:')[-1].split('Hosts:')[0] else 1)
+P
+echo "::notice::Widget check: it is on the Home screen"
 adb logcat -d > smoke/log.txt

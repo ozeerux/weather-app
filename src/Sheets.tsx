@@ -3,6 +3,7 @@ import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Modal, Pres
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { aqiName, CITIES, clockName, hourName, Lang, tips, UI } from './copy';
 import { Day, hourAt, moodOf, Place, searchPlaces } from './weather';
+import { BUILD } from './update';
 import { deg, font, urdu } from './ui';
 
 type Say = { lang: Lang; size?: number; bold?: boolean; color?: string; children: string; style?: any };
@@ -77,6 +78,7 @@ export function Places({ lang, f, place, onPlace, onLocate, onLang, onUnit }: Pl
         <Pick items={[['c', '°C'], ['f', '°F']]} value={f ? 'f' : 'c'} onPick={v => onUnit(v === 'f')} />
       </View>
       <Pressable onPress={() => Linking.openURL('https://open-meteo.com/')} accessibilityRole="link"><T lang={lang} size={13} color="#566270">{UI.credit[lang]}</T></Pressable>
+      {BUILD > 0 && <T lang="en" size={13} color="#566270" style={{ marginTop: -8 }}>{`Version 1.0.${BUILD}`}</T>}
     </View>
   );
 }

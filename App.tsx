@@ -23,6 +23,7 @@ import { allowReminders, onReminderTap, planReminders } from './src/remind';
 import { native, Scene, Weather } from './src/Scene';
 import { Details, Places, Sheet, T } from './src/Sheets';
 import { Timeline } from './src/Timeline';
+import { UpdateModal } from './src/UpdateModal';
 import { deg, font, urdu } from './src/ui';
 import { fetchForecast, Forecast, hourAt, isFog, isNight, isSnow, isThunder, moodOf, nowAt, outlook, Place, tempAt } from './src/weather';
 
@@ -196,6 +197,7 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
       {state === 'fail' && <View style={[st.off, { top: head - 8 }]} pointerEvents="none"><T lang={lang} size={13} color="#fff">{UI.offline[lang]}</T></View>}
       {places}
       <Sheet open={sheet === 'details'} onClose={() => setSheet(null)}><Details day={day} t={t} lang={lang} f={f} /></Sheet>
+      <UpdateModal lang={lang} quiet={!!sheet} />
       <PackScreen open={sheet === 'pack'} onClose={() => setSheet(null)} tomorrow={data.days.find(d => d.date === addDays(gday, 1)) ?? null} game={game} today={gday} lang={lang} f={f} still={still} onGame={setGame} onRemind={() => setSheet('remind')} />
       <ClimbScreen open={sheet === 'climb' || sheet === 'remind'} editing={sheet === 'remind'} onClose={() => setSheet(null)} game={game} today={gday} mood={packed && game.open ? game.open.pick : mood} lang={lang} packed={packed} onPack={() => setSheet('pack')} onRemind={setRemind} />
     </View>

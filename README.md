@@ -6,11 +6,21 @@ Every night you pack his bag for tomorrow. Packing keeps your streak and moves h
 
 ## Get the APK
 
-1. Open the **Actions** tab and pick the newest green **Android APK** run.
-2. Under **Artifacts**, download `markhor-weather-apk` and unzip it.
-3. Open `markhor-weather.apk` on an Android phone and allow installing from that source.
+On your Android phone, open [the latest release](https://github.com/ozeerux/weather-app/releases/latest) and tap `markhor-weather.apk`.
 
-Every push to `main` builds a new one. This APK is signed with a shared debug key: fine for testing, not for the Play Store.
+## Updating the app on phones
+
+Install the APK once. After that:
+
+1. Change the design or code, and write what changed in `release/whats-new.json` (English and Urdu).
+2. Push to `main`.
+3. Open the app. It shows **A new version is here**. Tap **Update now** and it swaps the design in and restarts.
+
+GitHub can take about five minutes to serve a new file. If an update crashes on start, the app goes back to the version before it.
+
+A new APK is needed only when `package-lock.json`, `app.json`, `scripts/patch-updates.mjs` or the icons change. GitHub notices this by itself, builds and tests the APK, and the pop-up offers that instead.
+
+The APK is signed with a shared debug key: fine for testing, not for the Play Store. Play Store builds must leave out `EXPO_PUBLIC_UPDATES`.
 
 ## Run it on your computer
 

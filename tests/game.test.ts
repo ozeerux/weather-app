@@ -1,8 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dayMood, gameDay, isHit, liveStreak, NEW_GAME, pack, ringTimes, settle, START, TOP, addDays, type Game } from '../src/game.ts';
+import { newer } from '../src/update.ts';
 import type { Day, Hour } from '../src/weather.ts';
 
+test('same runtime swaps the design, a new runtime needs an APK', () => {
+  const u = { build: 9, version: '1.0.9', runtime: 'aa', apk: 'https://github.com/a/b.apk', notes: { en: ['x'] } };
+  assert.equal(newer(u, 8, 'aa')?.kind, 'design'); assert.equal(newer(u, 8, 'bb')?.kind, 'apk'); assert.deepEqual(newer(u, 8, 'aa')?.notes.ur, []);
+  assert.equal(newer(u, 9, 'aa'), null); assert.equal(newer({ ...u, apk: 'https://evil.example/b.apk' }, 8, 'aa'), null); assert.equal(newer(null, 1, 'aa'), null);
+});
 const h = (o: Partial<Hour> = {}): Hour => ({ temp: 22, feels: 22, humidity: 40, prob: 0, rain: 0, code: 0, wind: 5, gust: 10, uv: 3, aqi: 60, ...o });
 const day = (date: string, f: (i: number) => Partial<Hour>): Day => ({ date, max: 1, min: 0, code: 0, sunrise: 7, sunset: 17, hours: Array.from({ length: 24 }, (_, i) => h(f(i))) });
 const wet = { code: 61, rain: 1, prob: 80 };

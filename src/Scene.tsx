@@ -17,7 +17,7 @@ export const Scene = memo(function Scene({ mood, day, t, pal, cloudy, w, h, grou
   const isDay = t >= day.sunrise && t <= day.sunset;
   const span = 24 - day.sunset + day.sunrise;
   const k = isDay ? (t - day.sunrise) / (day.sunset - day.sunrise) : ((t > day.sunset ? t - day.sunset : t + 24 - day.sunset)) / span;
-  const sx = 30 + k * 330, sy = g - 90 - Math.sin(k * Math.PI) * (g - 200);
+  const sx = 30 + k * 330, sy = g - 90 - Math.sin(k * Math.PI) * Math.max(60, g - 310);
   // Overcast clouds stay darker than the white header text that sits on them.
   const heavy = mix(pal.top, pal.bottom, 0.38), cloud = mix(pal.bottom, pal.light > 0.5 ? '#ffffff' : pal.top, 0.6);
   const lit = pal.light < 0.5 && mood !== 'storm';

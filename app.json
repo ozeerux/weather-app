@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Markhor Weather",
+    "slug": "markhor-weather",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#2583cc",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.uzairdesign.markhorweather"
+    },
+    "android": {
+      "package": "com.uzairdesign.markhorweather",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#f2b632",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#2583cc"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Show the weather where you are."
+        }
+      ]
+    ]
+  }
+}

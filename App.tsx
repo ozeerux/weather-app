@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import * as Haptics from 'expo-haptics';
@@ -12,10 +12,14 @@ import { Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2/800ExtraBold';
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { NotoNastaliqUrdu_600SemiBold } from '@expo-google-fonts/noto-nastaliq-urdu/600SemiBold';
-import { CITIES, Lang, lineFor, outlookText, sky, UI, weekday } from './src/copy';
+import { Chai, ClimbScreen, Peak, PackScreen } from './src/Climb';
+import { CITIES, G, Lang, lineFor, outlookText, sky, UI, weekday } from './src/copy';
+import { addDays, Game, gameDay, liveStreak, NEW_GAME, Result, settle } from './src/game';
 import { Glass } from './src/Glass';
 import { Kid } from './src/Kid';
+import { FACE } from './src/kidImages';
 import { mix, paletteAt } from './src/palette';
+import { allowReminders, onReminderTap, planReminders } from './src/remind';
 import { native, Scene, Weather } from './src/Scene';
 import { Details, Places, Sheet, T } from './src/Sheets';
 import { Timeline } from './src/Timeline';
@@ -24,28 +28,28 @@ import { fetchForecast, Forecast, hourAt, isFog, isNight, isSnow, isThunder, moo
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 type Prefs = { place: Place; lang: Lang; f: boolean };
-const PREFS = 'prefs.v1', STALE = 30 * 60e3;
+const PREFS = 'prefs.v1', GAME = 'game.v1', STALE = 30 * 60e3;
 const cacheKey = (p: Place) => `forecast.v1.${p.lat.toFixed(2)},${p.lon.toFixed(2)}`;
 const save = (k: string, v: unknown) => { AsyncStorage.setItem(k, JSON.stringify(v)).catch(() => {}); };
 async function load<V>(k: string): Promise<V | null> { try { const v = await AsyncStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } }
 
 export default function App() {
   const [fonts, fontError] = useFonts({ Baloo2_700Bold, Baloo2_800ExtraBold, Figtree_500Medium, Figtree_700Bold, NotoNastaliqUrdu_600SemiBold });
-  const [prefs, setPrefs] = useState<Prefs | null>(null), [first, setFirst] = useState(false);
-  useEffect(() => { load<Prefs>(PREFS).then(p => { setFirst(!p); setPrefs(p ?? { place: CITIES[0], lang: 'en', f: false }); }); }, []);
-  const ready = (fonts || fontError) && prefs;
+  const [prefs, setPrefs] = useState<Prefs | null>(null), [game, setGame] = useState<Game | null>(null), [first, setFirst] = useState(false);
+  useEffect(() => { load<Prefs>(PREFS).then(p => { setFirst(!p); setPrefs(p ?? { place: CITIES[0], lang: 'en', f: false }); }); load<Game>(GAME).then(g => setGame({ ...NEW_GAME, ...g })); }, []);
+  const ready = (fonts || fontError) && prefs && game;
   useEffect(() => { if (ready) SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   if (!ready) return null;
-  return <SafeAreaProvider><StatusBar style="light" /><Home prefs={prefs} first={first} setPrefs={p => { setPrefs(p); save(PREFS, p); }} /></SafeAreaProvider>;
+  return <SafeAreaProvider><StatusBar style="light" /><Home prefs={prefs} game={game} setGame={g => { setGame(g); save(GAME, g); }} first={first} setPrefs={p => { setPrefs(p); save(PREFS, p); }} /></SafeAreaProvider>;
 }
 
-function Home({ prefs, first, setPrefs }: { prefs: Prefs; first: boolean; setPrefs: (p: Prefs) => void }) {
+function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: Game; setGame: (g: Game) => void; first: boolean; setPrefs: (p: Prefs) => void }) {
   const { place, lang, f } = prefs, { width: W, height: H } = useWindowDimensions(), inset = useSafeAreaInsets();
   const [data, setData] = useState<Forecast | null>(null), [state, setState] = useState<'loading' | 'ok' | 'stale' | 'fail'>('loading');
   const [clock, setClock] = useState(Date.now());
   const [sel, setSel] = useState<{ day: number; t: number } | null>(null); // null means "now"
   const [line, setLine] = useState(0), [poke, setPoke] = useState(0), [wiped, setWiped] = useState(false);
-  const [sheet, setSheet] = useState<'places' | 'details' | null>(first ? 'places' : null), [still, setStill] = useState(false);
+  const [sheet, setSheet] = useState<'places' | 'details' | 'pack' | 'climb' | 'remind' | null>(first ? 'places' : null), [still, setStill] = useState(false);
   const lean = useRef(new Animated.Value(0)).current, flash = useRef(new Animated.Value(0)).current, lastHour = useRef(-1), run = useRef(0);
 
   const refresh = useCallback(async (p: Place, fresh: boolean) => {
@@ -84,6 +88,19 @@ function Home({ prefs, first, setPrefs }: { prefs: Prefs; first: boolean; setPre
     const l = Animated.loop(Animated.sequence([Animated.delay(5200), Animated.timing(flash, { toValue: 0.45, duration: 90, useNativeDriver: native }), Animated.timing(flash, { toValue: 0, duration: 700, useNativeDriver: native })]));
     l.start(); return () => { l.stop(); flash.setValue(0); };
   }, [mood, still, flash]);
+
+  // The nightly game. A reminder can bring people here before the forecast has loaded, so the screens wait for it.
+  const [result, setResult] = useState<Result | null>(null), here = new Date(clock), gday = gameDay(here), packed = game.last === gday;
+  useEffect(() => onReminderTap(() => { setClock(Date.now()); setSheet('pack'); }), []);
+  const nowDay = data && now && now.day >= 0 ? data.days[now.day] : undefined;
+  useEffect(() => {
+    if (!nowDay) return;
+    const r = settle(game, nowDay.date, nowDay);
+    if (r.game !== game) setGame(r.game);
+    if (r.result) { setResult(r.result); if (r.result.hit) setPoke(n => n + 1); }
+  }, [nowDay, game]);
+  useEffect(() => { planReminders(game, data, lang); }, [game.remind?.h, game.remind?.m, game.last, game.streak, data, lang]);
+  const setRemind = async (r: Game['remind']) => { if (r && !(await allowReminders().catch(() => false))) return false; setGame({ ...game, remind: r }); return true; };
 
   const current = useRef(at); current.current = at;
   const drag = useCallback((nt: number, vx: number) => {
@@ -128,6 +145,8 @@ function Home({ prefs, first, setPrefs }: { prefs: Prefs; first: boolean; setPre
   const small = H < 700, panel = (small ? 268 : 304) + Math.max(inset.bottom, 10), feet = H - panel;
   const head = inset.top + 10, numTop = head + (lang === 'ur' ? 88 : 72), room = feet - numTop;
   const num = Math.min(W * 0.5, 220, room * 0.52), kid = Math.min(W * 0.98, 400, room * 0.8);
+  const askPack = !sel && !packed && !result && line === 0 && (here.getHours() >= 18 || here.getHours() < 4);
+  const talk = result ? G.result(result.hit, result.pick, result.real, result.gain, lang) : askPack ? G.ask[lang] : null;
   const isNow = !sel, night = isNight(day, t), snowing = isSnow(hour);
   const fog = mood === 'rain' || mood === 'smog' || mood === 'cold' || isFog(hour);
   const next = outlook(day, t), nextText = outlookText(next, lang);
@@ -153,15 +172,19 @@ function Home({ prefs, first, setPrefs }: { prefs: Prefs; first: boolean; setPre
         <T lang={lang} size={16} color="#fff" bold style={{ textAlign: 'center' }}>{headline}</T>
       </View>
 
+      {[0, 1].map(i => <Pressable key={i} onPress={() => setSheet('climb')} accessibilityRole="button" accessibilityLabel={i ? `Climb, ${game.height} metres` : `${liveStreak(game, gday)} night streak`} style={[st.pill, { top: head - 2, [i ? 'right' : 'left']: 12 }]}>
+        {i ? <Peak size={20} /> : <Chai size={20} />}<Text style={st.pillT}>{i ? game.height.toLocaleString('en') : liveStreak(game, gday)}</Text></Pressable>)}
+
       <View style={{ flex: 1, marginTop: -44, paddingBottom: Math.max(inset.bottom, 10), justifyContent: 'space-between' }}>
-        <Pressable onPress={tap} style={st.bubble} accessibilityLiveRegion="polite">
-          <View style={st.tail} />
-          <Text style={[{ color: '#17222e', textAlign: 'center' }, lang === 'ur' ? urdu(14) : { fontFamily: font.strong, fontSize: 16.5, lineHeight: 22 }]}>{lineFor(mood, hour, night, line, lang)}</Text>
+        <Pressable onPress={() => { if (result) setResult(null); else if (askPack) setSheet('pack'); else tap(); }} style={[st.bubble, !!talk && { backgroundColor: '#ffe39b' }]} accessibilityLiveRegion="polite">
+          <View style={[st.tail, !!talk && { backgroundColor: '#ffe39b' }]} />
+          <Text style={[{ color: '#17222e', textAlign: 'center' }, lang === 'ur' ? urdu(14) : { fontFamily: font.strong, fontSize: 16.5, lineHeight: 22 }]}>{talk ?? lineFor(mood, hour, night, line, lang)}</Text>
         </Pressable>
         <View style={{ marginTop: small ? 4 : 12 }}><Timeline day={day} t={t} mood={mood} w={W} lang={lang} isNow={isNow} onDrag={drag} onEnd={dragEnd} /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
+          <Pressable style={[st.day, st.act, !packed && { backgroundColor: '#f2b632' }]} accessibilityRole="button" onPress={() => setSheet('pack')}><Image source={FACE[packed && game.open ? game.open.pick : 'pleasant']} style={{ width: 44, height: 44 }} /><T lang={lang} size={15} bold>{(packed ? G.packed : G.pack)[lang]}</T></Pressable>
           <Pressable style={[st.day, st.act]} accessibilityRole="button" onPress={() => setSheet('details')}><T lang={lang} size={15} bold color="#17222e">{UI.details[lang]}</T></Pressable>
-          {!isNow && <Pressable style={[st.day, st.act, { backgroundColor: '#f2b632' }]} accessibilityRole="button" onPress={() => { setSel(null); setLine(0); }}><T lang={lang} size={15} bold>{UI.now[lang]}</T></Pressable>}
+          {!isNow && <Pressable style={[st.day, st.act]} accessibilityRole="button" onPress={() => { setSel(null); setLine(0); }}><T lang={lang} size={15} bold>{UI.now[lang]}</T></Pressable>}
           {data.days.map((d, i) => i < today ? null : (
             <Pressable key={d.date} accessibilityRole="button" accessibilityState={{ selected: i === at.day }} onPress={() => { setLine(0); i === today ? setSel(null) : setSel({ day: i, t: 13 }); }} style={[st.day, i === at.day && { backgroundColor: '#ffffff33' }]}>
               <T lang={lang} size={14} color="#fff">{i === today ? UI.today[lang] : weekday(d.date, lang)}</T>
@@ -173,6 +196,8 @@ function Home({ prefs, first, setPrefs }: { prefs: Prefs; first: boolean; setPre
       {state === 'fail' && <View style={[st.off, { top: head - 8 }]} pointerEvents="none"><T lang={lang} size={13} color="#fff">{UI.offline[lang]}</T></View>}
       {places}
       <Sheet open={sheet === 'details'} onClose={() => setSheet(null)}><Details day={day} t={t} lang={lang} f={f} /></Sheet>
+      <PackScreen open={sheet === 'pack'} onClose={() => setSheet(null)} tomorrow={data.days.find(d => d.date === addDays(gday, 1)) ?? null} game={game} today={gday} lang={lang} f={f} still={still} onGame={setGame} onRemind={() => setSheet('remind')} />
+      <ClimbScreen open={sheet === 'climb' || sheet === 'remind'} editing={sheet === 'remind'} onClose={() => setSheet(null)} game={game} today={gday} mood={packed && game.open ? game.open.pick : mood} lang={lang} packed={packed} onPack={() => setSheet('pack')} onRemind={setRemind} />
     </View>
   );
 }
@@ -183,6 +208,8 @@ const st = StyleSheet.create({
   head: { position: 'absolute', left: 16, right: 16, alignItems: 'center' },
   city: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 44, paddingHorizontal: 16 },
   caret: { width: 9, height: 9, borderRightWidth: 2.5, borderBottomWidth: 2.5, borderColor: '#fff', transform: [{ rotate: '45deg' }], marginTop: -5 },
+  pill: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, paddingHorizontal: 12, borderRadius: 22, backgroundColor: '#0b111b80' },
+  pillT: { color: '#fff', fontFamily: font.head, fontSize: 17, lineHeight: 23 },
   temp: { position: 'absolute', left: 0, right: 0, textAlign: 'center', color: '#fff', fontFamily: font.big, includeFontPadding: false },
   hint: { position: 'absolute', alignSelf: 'center', backgroundColor: '#0b111bb8', borderRadius: 22, paddingHorizontal: 18, paddingVertical: 9 },
   bubble: { alignSelf: 'center', backgroundColor: '#fff', borderRadius: 22, paddingHorizontal: 20, paddingVertical: 12, marginHorizontal: 20, maxWidth: 420, minHeight: 48, justifyContent: 'center' },

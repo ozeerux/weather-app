@@ -119,3 +119,40 @@ export const UI = {
 };
 const WD: Record<Lang, string[]> = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ur: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'] };
 export const weekday = (date: string, lang: Lang) => WD[lang][new Date(date + 'T12:00:00Z').getUTCDay()];
+
+/* ---------- the nightly game ---------- */
+const each = (o: Record<Mood, T>) => o;
+export const G = {
+  kit: each({ pleasant: t('Cricket bat', 'کرکٹ بیٹ'), rain: t('Umbrella and boots', 'چھتری اور بوٹ'), heat: t('Vest and lemonade', 'بنیان اور لیموں پانی'), smog: t('Mask', 'ماسک'), cold: t('Two shawls and chai', 'دو شالیں اور چائے'), storm: t('Lantern', 'لالٹین') }),
+  was: each({ pleasant: t('it is a fine day', 'دن اچھا ہے'), rain: t('it is raining today', 'آج بارش ہے'), heat: t('it is boiling today', 'آج شدید گرمی ہے'), smog: t('the air is bad today', 'آج ہوا خراب ہے'), cold: t('it is freezing today', 'آج سخت سردی ہے'), storm: t('there is a storm today', 'آج طوفان ہے') }),
+  ringTitle: t('Pack my bag?', 'میرا بیگ تیار کریں؟'),
+  ringStreak: (n: number, l: Lang) => l === 'en' ? `Night ${n}. Pack my bag?` : `رات نمبر ${n}۔ بیگ تیار کریں؟`,
+  ringPlain: t("I leave in the morning and I don't know what to wear.", 'صبح نکلنا ہے اور سمجھ نہیں آ رہا کیا پہنوں۔'),
+  ringFor: each({
+    pleasant: t('Tomorrow looks lovely. I will need very little.', 'کل کا موسم اچھا لگ رہا ہے۔ زیادہ سامان نہیں چاہیے۔'),
+    rain: t('I smell rain. Come and pack before it finds me.', 'بارش کی خوشبو آ رہی ہے۔ جلدی سے بیگ تیار کریں۔'),
+    heat: t('Tomorrow will cook me. Help me pack.', 'کل میں پک جاؤں گا۔ بیگ تیار کروا دیں۔'),
+    smog: t('Tomorrow the air has a texture. Help me pack.', 'کل ہوا خراب ہو گی۔ بیگ تیار کروا دیں۔'),
+    cold: t('My horns are cold already. Help me pack.', 'ابھی سے سینگ ٹھنڈے ہو رہے ہیں۔ بیگ تیار کروا دیں۔'),
+    storm: t('Something loud is coming tomorrow. Help me pack.', 'کل کچھ شور مچانے والا آ رہا ہے۔ بیگ تیار کروا دیں۔'),
+  }),
+  pack: t('Pack', 'بیگ'), packed: t('Packed', 'تیار'), ask: t('Pack my bag for tomorrow?', 'کل کے لیے میرا بیگ تیار کریں؟'),
+  title: t('What do I take tomorrow?', 'کل کیا لے کر جاؤں؟'), swipe: t('Swipe to change my outfit', 'لباس بدلنے کے لیے سوائپ کریں'),
+  high: t('High', 'زیادہ'), low: t('Low', 'کم'), rain: t('Rain', 'بارش'), wind: t('Gusts', 'جھکڑ'), air: t('AQI', 'AQI'),
+  go: t('Pack it', 'بیگ تیار'), change: t('Change the bag', 'بیگ بدلیں'),
+  done: t('Packed. See you in the morning.', 'بیگ تیار ہے۔ صبح ملتے ہیں۔'), nights: t('night streak', 'راتیں لگاتار'),
+  spareWon: t('Seven nights! You earned a spare chai. It saves your streak if you miss a night.', 'سات راتیں! آپ نے ایک اضافی چائے جیت لی۔ ایک رات چھوٹ جائے تو سلسلہ بچا لے گی۔'),
+  spareUsed: t('A spare chai saved your streak.', 'اضافی چائے نے آپ کا سلسلہ بچا لیا۔'),
+  climb: t('The climb', 'چڑھائی'), best: t('Best', 'بہترین'), spare: t('Spare chai', 'اضافی چائے'),
+  how: t('Pack his bag each night to climb. If it suits the day, he climbs 80 m more. Miss a night and the streak restarts, but he never slides down.', 'ہر رات بیگ تیار کریں تو یہ اوپر چڑھتا ہے۔ سامان موسم کے مطابق ہو تو 80 میٹر اور۔ رات چھوٹے تو سلسلہ دوبارہ شروع ہوتا ہے، مگر یہ نیچے نہیں آتا۔'),
+  top: t('He is on top of K2. There is nowhere higher in Pakistan.', 'یہ کے ٹو کی چوٹی پر ہے۔ پاکستان میں اس سے اوپر کچھ نہیں۔'),
+  toGo: (m: number, p: { en: string; ur: string }, l: Lang) => l === 'en' ? `${m.toLocaleString('en')} m to ${p.en}` : `${p.ur} تک ${m.toLocaleString('en')} میٹر`,
+  remind: t('Remind me every night', 'ہر رات یاد دلائیں'), remindOn: t('Every night at', 'ہر رات'), off: t('Turn off', 'بند کریں'), setIt: t('Turn on', 'آن کریں'),
+  noPerm: t('Notifications are blocked. Allow them for Markhor Weather in your phone settings.', 'نوٹیفکیشن بند ہیں۔ فون کی سیٹنگز میں Markhor Weather کے لیے کھولیں۔'),
+  hour: t('Hour', 'گھنٹہ'), minute: t('Minute', 'منٹ'),
+  result: (hit: boolean, pick: Mood, real: Mood, gain: number, l: Lang) => {
+    const up = gain ? (l === 'en' ? ` Up ${gain} m.` : ` ${gain} میٹر اوپر!`) : '';
+    if (l === 'en') return hit ? `You packed well: ${G.was[real].en}.${up}` : `${G.kit[pick].en}? But ${G.was[real].en}. Try again tonight.`;
+    return hit ? `زبردست تیاری! ${G.was[real].ur}۔${up}` : `${G.kit[pick].ur}؟ مگر ${G.was[real].ur}۔ آج رات پھر کوشش کریں۔`;
+  },
+};

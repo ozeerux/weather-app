@@ -6,7 +6,7 @@ import { native } from './Scene';
 type Stroke = { id: number; d: string; at: number };
 type Props = { on: boolean; w: number; h: number; tint: string; hole: { y: number; r: number }; onTap: () => void; onWiped: () => void };
 const FOG_BACK_MS = 16000;
-const DROPS = Array.from({ length: 26 }, (_, i) => ({ x: (i * 71 + 23) % 100, y: (i * 43 + 11) % 100, r: 1.5 + (i % 4) * 1.1 }));
+const DROPS = Array.from({ length: 26 }, (_, i) => ({ x: (i * 71 + 23) % 100, y: 34 + (i * 43 + 11) % 62, r: 1.5 + (i % 4) * 1.1 }));
 
 /** Fogged glass over the scene. A finger wipes it clear, and it slowly fogs up again. Short touches count as taps on the markhor. */
 export const Glass = memo(function Glass({ on, w, h, tint, hole, onTap, onWiped }: Props) {

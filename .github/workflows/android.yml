@@ -1,77 +1,19 @@
-name: Release
+name: Look
 # Every push to main reaches installed apps.
 #  - Only the design or code changed: publish it to the "updates" branch. Apps swap it in, no new APK. About 2 minutes.
 #  - Something inside the APK changed (packages, app.json, icons): build and test a new APK, then release it. About 20 minutes.
 on:
   push:
-    branches: [main]
-    paths-ignore: ['**.md']
+    branches: [look]
   workflow_dispatch:
 permissions:
-  contents: read
-concurrency: release
+  contents: write
 env:
   EXPO_PUBLIC_BUILD: ${{ github.run_number }}
-  EXPO_PUBLIC_UPDATES: https://raw.githubusercontent.com/${{ github.repository }}/updates
+  EXPO_PUBLIC_UPDATES: https://raw.githubusercontent.com/${{ github.repository }}/none
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    outputs:
-      runtime: ${{ steps.r.outputs.runtime }}
-      apk: ${{ steps.r.outputs.apk }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - id: r
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          R=$(node scripts/runtime.mjs); echo "runtime=$R" >> "$GITHUB_OUTPUT"
-          # An APK for this runtime is marked by a line in its release notes.
-          if gh release list --limit 50 --json tagName --jq '.[].tagName' | xargs -r -I{} gh release view {} --json body --jq .body | grep -q "runtime $R"; then echo "apk=false" >> "$GITHUB_OUTPUT"; else echo "apk=true" >> "$GITHUB_OUTPUT"; fi
-
-  design:
-    needs: check
-    if: needs.check.outputs.apk == 'false'
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci
-      - run: npx expo export --platform android --output-dir dist
-      - run: bash .github/publish.sh "${{ needs.check.outputs.runtime }}"
-
-  apk:
-    needs: check
-    if: needs.check.outputs.apk == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17 }
-      - run: npm ci
-      - run: node scripts/runtime.mjs --write
-      - run: npx expo prebuild --platform android --no-install
-      - name: Build APK
-        working-directory: android
-        # Phones only (no emulator chips), which keeps the file small.
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
-      - run: cp android/app/build/outputs/apk/release/app-release.apk markhor-weather.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: markhor-weather-apk, path: markhor-weather.apk, if-no-files-found: error }
-
   # Installs the app on a virtual phone, uses it, and checks that the nightly reminder is really scheduled.
   smoke:
-    needs: check
-    if: needs.check.outputs.apk == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -96,24 +38,14 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          script: bash .github/smoke.sh
+          disable-animations: false
+          script: bash .github/look.sh
+      - if: always()
+        run: |
+          cp -r smoke /tmp/smoke; cd /tmp/smoke; tail -c 3000000 log.txt > l && mv l log.txt || true
+          git init -q -b look-shots; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm shots; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" look-shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots, path: smoke/ }
 
-  release:
-    needs: [check, apk, smoke]
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: markhor-weather-apk }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: v1.0.${{ github.run_number }}
-          RUNTIME: ${{ needs.check.outputs.runtime }}
-        run: |
-          node -p 'require("./release/whats-new.json").en.map(x => "- " + x).join("\n") + "\n\nruntime " + process.env.RUNTIME' > notes.md
-          gh release create "$TAG" markhor-weather.apk --target "$GITHUB_SHA" --title "Markhor Weather 1.0.$EXPO_PUBLIC_BUILD" --notes-file notes.md --latest
-          bash .github/publish.sh "$RUNTIME" "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/markhor-weather.apk"

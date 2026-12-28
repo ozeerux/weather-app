@@ -1,7 +1,7 @@
 import React, { memo, useMemo, useRef } from 'react';
 import { Image, PanResponder, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { FACE } from './kidImages';
+import { FACE, MOODS } from './kidImages';
 import { hourName, Lang, UI } from './copy';
 import { Day, isWet, isSnow, Mood, tempAt } from './weather';
 import { font } from './ui';
@@ -41,7 +41,7 @@ export const Timeline = memo(function Timeline({ day, t, mood, w, lang, isNow, o
         </Svg>
         {[6, 12, 18].map(h => <Text key={h} style={[styles.tick, { left: x(h) - 40 }, lang === 'ur' && styles.tickUr]}>{hourName(h, lang)}</Text>)}
         <Text style={[styles.time, { left: Math.max(0, Math.min(w - lw, hx - lw / 2)), top: y(t) - 45, width: lw }, lang === 'ur' && styles.timeUr]}>{label}</Text>
-        <View style={{ position: 'absolute', left: hx - 23, top: y(t) - 25, width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}><Image source={FACE[mood]} fadeDuration={0} style={{ width: 42, height: 42 }} /></View>
+        <View style={{ position: 'absolute', left: hx - 23, top: y(t) - 25, width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{MOODS.map(m => <Image key={m} source={FACE[m]} fadeDuration={0} style={{ position: 'absolute', left: 2, top: 2, width: 42, height: 42, opacity: m === mood ? 1 : 0 }} />)}</View>
       </View>
     </View>
   );

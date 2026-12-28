@@ -60,7 +60,9 @@ void main(){
           vec2 tq=(u-vec2(sin(uT*.8)*.03,-uMS.y+.5*uMS.z+.04-.16*uHot))/vec2(.56,.50+uHot*.12); float td=1.-length(tq);
           float tg=smoothstep(0.,.05,td)*step(.12,uMS.y); vec3 tc=mix(vec3(.80,.16,.25),vec3(1.,.42,.46),smoothstep(0.,.6,td)); tc*=1.-.18*(1.-smoothstep(0.,.03,abs(tq.x)))*step(.15,td);
           c=mix(c,tc,tg*.92); c*=.55+.45*smoothstep(0.,.16,md); }
-        if(uText>0.){ vec2 tuv=vec2(u.x/1.5+.5,.5-(u.y+(uMask==1?0.:uMS.y*.5-.5*uMS.z-.1*uMS.x-.02))/1.5*uMouth.w/uMouth.z*2.); // texture is 2:1
+        if(uText>1.5){ vec2 q=(vF-uMouth.xy-vec2(0.,-uMouth.w*.40))/.21; float sd=length(q); // only for the app icon: a cloud that swallowed the sun
+          c+=vec3(1.,.42,.04)*exp(-max(sd-1.,0.)*1.9); vec3 sc=mix(vec3(1.,.98,.75),vec3(1.,.69,.04),smoothstep(.1,1.15,length(q-vec2(-.28,.34)))); c=mix(c,sc,1.-smoothstep(.95,1.02,sd)); }
+        else if(uText>0.){ vec2 tuv=vec2(u.x/1.5+.5,.5-(u.y+(uMask==1?0.:uMS.y*.5-.5*uMS.z-.1*uMS.x-.02))/1.5*uMouth.w/uMouth.z*2.); // texture is 2:1
           if(tuv.x>0.&&tuv.x<1.&&tuv.y>0.&&tuv.y<1.){float a=texture(uTex,tuv).a; vec3 tcol=uMask==1?vec3(.10,.16,.22):vec3(1.,.97,.90); float sh=texture(uTex,tuv-vec2(0.,.022)).a; c=mix(c,c*.35,sh*.6*(uMask==1?0.:1.)); c=mix(c,tcol,a);} }
       } else if(strap>.5) c=vec3(.9,.95,1.)*.85;
       o=vec4(c,1.); return;
@@ -158,7 +160,7 @@ class Badal{
     v2('uRes',s.res);v2('uC',s.c);f('uR',s.R);f('uT',s.t);f('uLen',s.len);f('uWet',s.wet);f('uSnow',s.snow);f('uStatic',s.stat);f('uWind',s.wind);f('uDroop',s.droop);f('uShellN',this.shells);
     v3('uSq',s.sq);v4('uTouch',s.touch);v2('uTV',s.tv);f('uDens',s.dens);f('uBlush',s.blush);f('uHot',s.hot);f('uFlash',s.flash);i('uMask',s.mask?1:0);
     v3('uRoot',s.root);v3('uTip',s.tip);v3('uRim',s.rim);v3('uSun',s.sun);v3('uAmb',s.amb);v3('uSunDir',s.sunDir);v3('uIris',s.iris);
-    v4('uEye',[s.ex,s.ey,s.er,0]);v4('uMouth',s.mouth);v4('uMS',[s.smile,s.open,s.round,s.wobble]);v3('uNose',[0,s.ny,s.nr]);f('uText',s.text?1:0);
+    v4('uEye',[s.ex,s.ey,s.er,0]);v4('uMouth',s.mouth);v4('uMS',[s.smile,s.open,s.round,s.wobble]);v3('uNose',[0,s.ny,s.nr]);f('uText',+s.text||0);
     gl.bindTexture(gl.TEXTURE_2D,this.tex);
     const B=this.body[s.shape];gl.bindVertexArray(B.a);i('uMode',0);
     gl.drawElementsInstanced(gl.TRIANGLES,B.n,gl.UNSIGNED_SHORT,0,1);

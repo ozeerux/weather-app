@@ -1,5 +1,5 @@
-// Turns the forecast into what the v2 home screen draws: the next 24 hours, starting now.
-import { isFog, isSnow, isThunder, isWet, nowAt, type Forecast, type Hour } from '../weather.ts';
+// Turns the forecast into what v2 draws: the next 24 hours from now, and seven days.
+import { isFog, isSnow, isThunder, isWet, nowAt, type Day, type Forecast, type Hour } from '../weather.ts';
 export type Kind = 'clear' | 'cloud' | 'rain' | 'snow' | 'heat' | 'smog' | 'storm';
 export function kindOf(h: Hour): Kind {
   if (isThunder(h) || h.gust >= 62) return 'storm';
@@ -9,12 +9,25 @@ export function kindOf(h: Hour): Kind {
   if (h.feels >= 38) return 'heat';
   return h.code >= 3 || isFog(h) ? 'cloud' : 'clear';
 }
+/** A day is named after the most serious weather that lasts two waking hours, else after its usual sky. */
+export function dayKind(d: Day): Kind {
+  const n: Partial<Record<Kind, number>> = {};
+  for (const h of d.hours.slice(7, 22)) { const k = kindOf(h); n[k] = (n[k] ?? 0) + 1; }
+  return (['storm', 'snow', 'rain', 'heat', 'smog'] as const).find(k => (n[k] ?? 0) >= 2) ?? ((n.cloud ?? 0) > (n.clear ?? 0) ? 'cloud' : 'clear');
+}
+const int = (x: number) => Math.round(x) || 0; // never "-0"
+const NAME = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export function toHome(f: Forecast, city: string, ms: number) {
   const { day, t } = nowAt(f, ms);
   if (day < 0) return null;
   const all = f.days.flatMap(d => d.hours), from = day * 24 + Math.floor(t);
   const hours = all.slice(from, from + 24).map((h, i) => ({
-    h: (from + i) % 24, t: Math.round(h.temp) || 0, feels: Math.round(h.feels) || 0, rain: Math.round(h.prob), wind: Math.round(h.wind), aqi: h.aqi === null ? null : Math.round(h.aqi), kind: kindOf(h),
+    h: (from + i) % 24, t: int(h.temp), feels: int(h.feels), rain: int(h.prob), wind: int(h.wind), hum: int(h.humidity), uv: int(h.uv), aqi: h.aqi === null ? null : int(h.aqi), kind: kindOf(h),
   }));
-  return hours.length === 24 ? { city, hours, at: 0, rise: Math.floor(f.days[day].sunrise), set: Math.floor(f.days[day].sunset) } : null;
+  const days = f.days.slice(day, day + 7).map((d, i) => {
+    const wake = d.hours.slice(7, 22), top = (g: (h: Hour) => number) => int(Math.max(...wake.map(g))), air = wake.flatMap(h => h.aqi ?? []);
+    return { d: i ? NAME[new Date(d.date + 'T12:00:00Z').getUTCDay()] : 'Today', kind: dayKind(d), hi: int(d.max), lo: int(d.min), rain: top(h => h.prob), wind: top(h => h.wind), uv: top(h => h.uv), aqi: air.length ? int(Math.max(...air)) : null };
+  });
+  const { sunrise, sunset } = f.days[day];
+  return hours.length === 24 && days.length > 1 ? { city, hours, days, at: 0, rise: Math.floor(sunrise), set: Math.floor(sunset), riseAt: sunrise, setAt: sunset } : null;
 }

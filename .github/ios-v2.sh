@@ -11,7 +11,7 @@ xcrun simctl boot "$UD" || true; xcrun simctl bootstatus "$UD" -b
 xcrun simctl status_bar "$UD" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4
 xcrun simctl install "$UD" "$1"
 xcrun simctl launch "$UD" $APP; sleep 40; xcrun simctl io "$UD" screenshot ios-shots/0-live.png
-for d in face:clear face:rain face:snow face:storm sky:clear sky:rain; do
+for d in face:clear face:rain face:smog:care sky:clear sky:snow sky:clear:week; do
   xcrun simctl terminate "$UD" $APP || true; xcrun simctl launch "$UD" $APP -demo "$d"; sleep 22
-  xcrun simctl io "$UD" screenshot "ios-shots/${d/:/-}.png"
+  xcrun simctl io "$UD" screenshot "ios-shots/${d//:/-}.png"
 done

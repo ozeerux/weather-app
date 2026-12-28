@@ -9,15 +9,31 @@ adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
 adb logcat -c; adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1
 sleep 45; alive open; shot 1-open
-S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
-adb shell input tap $((W/2)) $((H*56/100)); sleep 6; alive nose; shot 2-nose
-adb shell input swipe $((W*10/100)) $((H*80/100)) $((W*60/100)) $((H*80/100)) 900; sleep 8; alive comb; shot 3-comb
-adb shell input tap $((W*91/100)) $((H*9/100)); sleep 5; alive panel; shot 4-panel
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml > smoke/ui.xml
-xy=$(python3 -c '
-import re
-s=open("smoke/ui.xml").read();m=re.search(r"text=\"2\. Real sky\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",s)
-print((int(m[1])+int(m[3]))//2,(int(m[2])+int(m[4]))//2) if m else None')
-[ -n "$xy" ] && adb shell input tap $xy; sleep 3; adb shell input tap $((W/2)) $((H*45/100)); sleep 8; alive sky; shot 5-sky
-adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1; sleep 10; alive back; shot 6-back
-adb logcat -d > smoke/log.txt; grep -iE "ReactNativeJS|chromium.*(error|uncaught)" smoke/log.txt | tail -20; exit 0
+tap() { # tap a button by its text
+  for _ in 1 2 3 4 5 6; do
+    adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > smoke/ui.xml 2>/dev/null
+    xy=$(python3 - "$1" <<'P'
+import re,sys,xml.etree.ElementTree as E
+try: r=E.parse('smoke/ui.xml').getroot()
+except Exception: sys.exit()
+for n in r.iter('node'):
+    if sys.argv[1].lower() in ((n.get('text') or '')+' '+(n.get('content-desc') or '')).lower():
+        a,b,c,d=map(int,re.findall(r'-?\d+',n.get('bounds')))
+        if c>a and d>b: print((a+c)//2,(b+d)//2); break
+P
+)
+    if [ -n "$xy" ]; then adb shell input tap $xy; sleep 4; return 0; fi; sleep 4
+  done; shot missing; echo "::warning::Could not find '$1'"; miss=1; return 1; }
+miss=0; S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
+adb shell input swipe $((W*10/100)) $((H*77/100)) $((W*60/100)) $((H*77/100)) 900; sleep 4; alive comb; shot 2-comb
+tap "Today"; shot 3-today; adb shell input keyevent KEYCODE_BACK; sleep 3; alive back
+tap "7 days"; shot 4-week; adb shell input keyevent KEYCODE_BACK; sleep 3
+tap "Care"; for i in $(seq 1 14); do adb shell input swipe $((W*15/100)) $((H*(35+i)/100)) $((W*85/100)) $((H*(35+i)/100)) 250; done; sleep 4; shot 5-care; alive care; adb shell input keyevent KEYCODE_BACK; sleep 3
+tap "Settings"; tap "Real sky"; shot 6-settings
+tap "Add the widget"; sleep 2; shot 7-pin; tap "Add to home screen"; sleep 3; alive widget
+adb shell input keyevent KEYCODE_HOME; sleep 10; shot 8-widget
+adb shell dumpsys appwidget | sed -n '/^Widgets:/,/^Hosts:/p' | grep -q "$APP" && echo "::notice::Widget check: it is on the Home screen" || { echo "::warning::Widget not found"; miss=1; }
+adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1; sleep 8; shot 9-sky; alive again
+adb logcat -d > smoke/log.txt; E=$(grep -E "ReactNativeJS.*(rror|xception)|chromium.*Uncaught" smoke/log.txt | cut -c1-300 | head -8); [ -n "$E" ] && echo "::warning::$E"
+[ $miss = 0 ] || { echo "::error::Something was missing on screen"; exit 1; }
+exit 0

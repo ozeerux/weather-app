@@ -1,7 +1,7 @@
-// v2.0: Badal. The screen itself is drawn by v2/ (one WebGL page, the same one as the browser preview);
-// this file gives it real weather, the city, vibration and updates.
+// v2.0: Badal. The screens are drawn by v2/ (one page, the same one as the browser preview). This file gives it
+// real weather, cities, reminders, the widget, vibration and updates.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform, Settings, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Linking, Platform, Settings, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import * as Location from 'expo-location';
 import * as SplashScreen from 'expo-splash-screen';
@@ -10,77 +10,83 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { CITIES } from '../copy';
 import { cacheKey, load, save } from '../store';
-import { fetchForecast, nowAt, type Forecast, type Place } from '../weather';
+import { BUILD } from '../update';
+import { fetchForecast, type Forecast, nowAt, type Place, searchPlaces } from '../weather';
 import { HOME } from './homeHtml';
+import { type Prefs, readPrefs, writePrefs } from './prefs';
+import { allowed, onTap, plan } from './remind';
 import { toHome } from './toHome';
 import { UpdateCard } from './UpdateCard';
+import { addWidget, refreshWidget } from './widget';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-const KEY = 'v2.prefs', HERE = 'My location', FRESH = 30 * 60e3;
-type Prefs = { place: Place; look: 'face' | 'sky' };
-
-export default function App() { return <SafeAreaProvider><StatusBar style="auto" /><Home /></SafeAreaProvider>; }
+const FRESH = 30 * 60e3;
+export default function App() { return <SafeAreaProvider><StatusBar style="light" /><Home /></SafeAreaProvider>; }
 
 function Home() {
-  const web = useRef<WebView<{}>>(null), inset = useSafeAreaInsets(), prefs = useRef<Prefs>({ place: CITIES[0], look: 'face' }), run = useRef(0), last = useRef(0), [up, setUp] = useState(false);
-  const call = (f: string, ...a: unknown[]) => web.current?.injectJavaScript(`window.${f}(${a.map(x => JSON.stringify(x)).join(',')});true;`);
+  const web = useRef<WebView<{}>>(null), inset = useSafeAreaInsets(), prefs = useRef<Prefs>({ place: CITIES[0], page: {} }), found = useRef<Place[]>([]);
+  const run = useRef(0), last = useRef(0), open = useRef(false), ready = useRef(false), care = useRef(false), data = useRef<Forecast | null>(null), [up, setUp] = useState(false);
+  const call = (f: string, ...a: unknown[]) => web.current?.injectJavaScript(`window.${f}(${a.map(x => JSON.stringify(x) ?? 'null').join(',')});true;`);
   const show = useCallback(async () => {
-    const id = ++run.current, p = prefs.current.place, send = (f: Forecast) => { const d = toHome(f, p.name, Date.now()); if (d) call('setWeather', d); return !!d; };
+    const id = ++run.current, p = prefs.current.place;
+    const send = (f: Forecast) => { const d = toHome(f, p.name, Date.now()); if (!d) return false; data.current = f; call('setWeather', d); refreshWidget(prefs.current, f); plan(prefs.current.page, f); return true; };
     const old = await load<Forecast>(cacheKey(p));
     if (id !== run.current) return;
     const have = !!old && nowAt(old, Date.now()).day >= 0 && send(old);
     if (have && Date.now() - old!.fetchedAt < FRESH) { last.current = Date.now(); return; }
     if (!have) call('setWait', 'Looking outside.', p.name);
     try {
-      const f = await fetchForecast(p);
-      save(cacheKey(p), f);
-      if (id === run.current) { send(f); last.current = Date.now(); }
+      const f = await fetchForecast(p); save(cacheKey(p), f);
+      if (id === run.current && send(f)) last.current = Date.now();
     } catch { if (id === run.current && !have) call('setWait', 'No internet. Tap me to try again.', p.name); }
   }, []);
   useEffect(() => {
     const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 6000); // never stuck on the splash
     const s = AppState.addEventListener('change', a => { if (a === 'active' && last.current && Date.now() - last.current > FRESH) show(); });
-    return () => { clearTimeout(t); s.remove(); };
+    const b = BackHandler.addEventListener('hardwareBackPress', () => { if (!open.current) return false; call('back'); return true; });
+    const n = onTap(() => { care.current = true; if (ready.current) call('openView', 'care'); });
+    return () => { clearTimeout(t); s.remove(); b.remove(); n(); };
   }, [show]);
-  const pick = async (name: string) => {
-    let place = CITIES.find(c => c.name === name);
-    if (name === HERE) {
-      call('setWait', 'Finding you.', HERE);
-      try {
-        if ((await Location.requestForegroundPermissionsAsync()).granted) {
-          const { coords: c } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-          const a = (await Location.reverseGeocodeAsync(c).catch(() => []))[0];
-          place = { name: a?.city ?? a?.district ?? HERE, lat: c.latitude, lon: c.longitude };
-        }
-      } catch { /* no location: stay with the last city */ }
-    }
-    if (place) { prefs.current = { ...prefs.current, place }; save(KEY, prefs.current); }
-    call('setCities', [HERE, ...CITIES.map(c => c.name)], prefs.current.place.name);
-    show();
+  const move = (place: Place) => { prefs.current = { ...prefs.current, place }; writePrefs(prefs.current); show(); };
+  const locate = async () => {
+    call('setWait', 'Finding you.', 'My location');
+    try {
+      if (!(await Location.requestForegroundPermissionsAsync()).granted) { show(); return; }
+      const c = ((await Location.getLastKnownPositionAsync({ maxAge: 36e5 })) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }))).coords;
+      const a = (await Location.reverseGeocodeAsync(c).catch(() => []))[0];
+      move({ name: a?.city ?? a?.district ?? a?.subregion ?? 'My location', lat: c.latitude, lon: c.longitude });
+    } catch { show(); }
   };
   const heard = async (e: WebViewMessageEvent) => {
     let m: any; try { m = JSON.parse(e.nativeEvent.data); } catch { return; }
     if (m.ready) {
-      const p = await load<Prefs>(KEY); if (p?.place?.name) prefs.current = p;
-      call('setCities', [HERE, ...CITIES.map(c => c.name)], prefs.current.place.name);
-      if (prefs.current.look === 'sky') call('demo', 'sky');
+      prefs.current = await readPrefs(); ready.current = true;
+      call('setPrefs', prefs.current.page); call('setVersion', `Badal 2.0.${BUILD}`);
       show(); setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 350); setUp(true);
-      // Test builds only: "simctl launch … -demo sky:storm" opens a chosen look and weather.
+      if (care.current) call('openView', 'care');
+      // Test builds only: "simctl launch … -demo sky:storm:week" opens a chosen look, weather and screen.
       const demo = Platform.OS === 'ios' ? Settings.get('demo') : null;
-      if (typeof demo === 'string') call('demo', ...demo.split(':'));
+      if (typeof demo === 'string') setTimeout(() => call('demo', ...demo.split(':')), 1500);
     }
-    if (m.look) { prefs.current = { ...prefs.current, look: m.look }; save(KEY, prefs.current); }
-    if (m.city) pick(m.city);
+    if (m.prefs) { prefs.current = { ...prefs.current, page: m.prefs }; writePrefs(prefs.current); refreshWidget(prefs.current, data.current); plan(m.prefs, data.current); }
+    if (typeof m.open === 'boolean') open.current = m.open;
+    if (typeof m.search === 'string') searchPlaces(m.search).then(r => { found.current = r; call('setHits', r.map(({ name, region }, i) => ({ name, region, i })), m.search); }, () => call('setNote', 'Search needs internet.'));
+    if (m.city) { const p = typeof m.city.i === 'number' ? found.current[m.city.i] : CITIES.find(c => c.name === m.city.name); if (p) move(p); }
+    if (m.here) locate();
     if (m.retry) show();
+    if (m.remind !== undefined) { const ok = !m.remind || (await allowed().catch(() => false)); call('setRemind', ok ? m.remind : null, ok ? '' : 'Turn on notifications for Badal in your phone’s settings first.'); }
+    if (m.widget) { if (!(await addWidget())) call('setNote', Platform.OS === 'android' ? 'Hold an empty spot on your Home screen, tap Widgets, then Badal.' : 'The widget is on Android for now.'); }
+    if (m.link) Linking.openURL('https://open-meteo.com/').catch(() => {});
     if (m.tick === 1) Haptics.selectionAsync().catch(() => {});
     if (m.tick === 2) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (m.tick === 3) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
   // The page already leaves room for the iPhone home bar (34). A taller Android button bar needs the rest.
-  const before = `window.__app=1;document.documentElement.style.setProperty('--sb','${Math.max(0, inset.bottom - 34)}px');true;`;
+  const before = `window.__app=1;document.documentElement&&document.documentElement.style.setProperty('--sb','${Math.max(0, inset.bottom - 34)}px');true;`;
   return <View style={s.all}>
     <WebView<{}> ref={web} source={{ html: HOME, baseUrl: 'https://badal.app/' }} originWhitelist={['https://badal.app']} injectedJavaScriptBeforeContentLoaded={before} injectedJavaScript={before} onMessage={heard}
       style={s.all} containerStyle={s.all} bounces={false} scrollEnabled={false} overScrollMode="never" textZoom={100} setSupportMultipleWindows={false} contentInsetAdjustmentBehavior="never" hideKeyboardAccessoryView
-      onContentProcessDidTerminate={() => web.current?.reload()} onRenderProcessGone={() => web.current?.reload()} testID="badal" />
+      mediaPlaybackRequiresUserAction={false} allowsInlineMediaPlayback onContentProcessDidTerminate={() => web.current?.reload()} onRenderProcessGone={() => web.current?.reload()} testID="badal" />
     {up && <UpdateCard />}
   </View>;
 }

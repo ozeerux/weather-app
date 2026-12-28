@@ -23,33 +23,43 @@ function sample(k){ // one believable day for each weather
   for(let i=0;i<24;i++){const h=(6+i)%24;let kind=k,r=4;
     if(k==='rain'){r=h>=9&&h<20?88:h>=6?45:20;kind=r>40?'rain':'cloud'} if(k==='storm'){r=h>=13&&h<22?92:30;kind=r>50?'storm':'cloud'}
     if(k==='snow'){r=h>=7&&h<23?80:30} if(k==='cloud')r=18; if(k==='heat'&&(h>=21||h<8))kind='clear';
-    hs.push({h,t:Math.round(T(h)),feels:Math.round(T(h)+({heat:4,snow:-5,storm:2,rain:-1}[k]||0)),rain:r,wind:Math.round(({storm:46,snow:18,rain:16,cloud:12}[k]||7)+3*Math.sin(h)),aqi:({smog:312,rain:41,snow:38}[k]||88)+Math.round(8*Math.sin(h*2)),kind})}
-  return{city:'Peshawar',hours:hs,at:k==='snow'?4:k==='cloud'?3:9,sample:true,rise:7,set:17}}
-const S={look:'face',kind:'clear',i:0,data:sample('clear')};
+    hs.push({h,t:Math.round(T(h)),feels:Math.round(T(h)+({heat:4,snow:-5,storm:2,rain:-1}[k]||0)),rain:r,hum:({rain:88,storm:80,snow:84,heat:24,smog:62}[k]||48),uv:h>7&&h<18?Math.max(0,Math.round(({heat:11,clear:7,cloud:4}[k]||2)*Math.sin((h-6)/12*Math.PI))):0,wind:Math.round(({storm:46,snow:18,rain:16,cloud:12}[k]||7)+3*Math.sin(h)),aqi:({smog:312,rain:41,snow:38}[k]||88)+Math.round(8*Math.sin(h*2)),kind})}
+  const wk={clear:'clear clear cloud rain rain clear clear',cloud:'cloud cloud rain cloud clear clear smog',rain:'rain rain storm cloud clear clear clear',snow:'snow snow cloud clear snow snow cloud',heat:'heat heat heat storm cloud clear heat',smog:'smog smog smog cloud rain clear clear',storm:'storm rain cloud clear clear heat clear'}[k].split(' '),n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],w0=new Date().getDay();
+  const days=wk.map((kind,i)=>({d:i?n[(w0+i)%7]:'Today',kind,hi:c[1]+[0,1,-2,-4,-1,2,3][i],lo:c[0]+[0,1,1,-1,-2,0,1][i],rain:({rain:85,storm:92,snow:80,cloud:20}[kind]||4),wind:({storm:48,snow:20,rain:18}[kind]||9),uv:({heat:11,clear:7,cloud:4}[kind]||2),aqi:kind==='smog'?290:92}));
+  return{city:'Peshawar',days,hours:hs,at:k==='snow'?4:k==='cloud'?3:9,sample:true,rise:7,set:17}}
+const S={look:'face',kind:'clear',i:0,data:sample('clear'),view:'',day:0,prog:0};
+let P={look:'face',f:false,mute:false,remind:null,brush:null};const snd=new Sound();
+const keep=o=>{Object.assign(P,o);post({prefs:P});if(!APP)try{localStorage.setItem('badal',JSON.stringify(P))}catch{}};
+const deg=t=>Math.round(P.f?t*9/5+32:t)+'°',fluff=()=>Math.min(14,streakNow(P.brush,brushDay(new Date())));
 const wide={x:0,y:0};let W=393,H=852,U=1;
 const cur={},tgt={};let badal,last=0,time=0,line='',lineT=0,used=false;
 const ptr={x:0,y:0,on:false,t:-9,vx:0,vy:0,over:false},spr={yaw:0,vy:0,pitch:0,vp:0,sq:0,vs:0,roll:0};
 let pet=0,blink=0,nextBlink=2,joy=0,flash=0,nextFlash=1,touchK=0,tx=0,ty=0;
 const isNight=h=>h<S.data.rise-.5||h>=S.data.set+1;
-const clock=h=>h===0?'midnight':h===12?'noon':(h%12||12)+(h<12?' am':' pm');
 const now=()=>S.data.hours[S.i];
+/* Care: what today's weather did to him, and the thing that fixes it. */
+const CARE={clear:{t:'comb',ask:'Comb out my knots.',do:'Comb him'},cloud:{t:'comb',ask:'Comb out my knots.',do:'Comb him'},rain:{t:'towel',ask:'I’m soaked. Dry me off?',do:'Rub him dry'},storm:{t:'towel',ask:'Soaked and full of static.',do:'Rub him dry'},snow:{t:'comb',ask:'Get this snow off me.',do:'Brush the snow off'},heat:{t:'fan',ask:'Too hot. Fan me, please.',do:'Fan him'},smog:{t:'sponge',ask:'I’m full of dust. Wash me?',do:'Wash the dust out'}};
+const hurt=()=>S.data.days[0].kind;
+/** The hour being drawn. On the care screen it is the whole day's weather, and sunny again once he is fixed. */
+const here=()=>S.view==='care'?{...S.data.hours[S.data.at],h:12,wind:S.done?8:hurt()==='storm'?40:8,kind:S.done?'clear':hurt()}:now();
 
-function say(s,ms=4200){line=s;lineT=time+ms/1000;paintLine(s)}
+function say(s,ms=4200){line=s;snd.talk(s);lineT=time+ms/1000;paintLine(s)}
 function paintLine(s){const e=$('#line');if(e.textContent!==s){e.textContent=s;e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
-function baseLine(){if(S.wait)return S.wait;const h=now(),L=isNight(h.h)&&(h.kind==='clear'||h.kind==='cloud')?LINES.night:LINES[h.kind];return L[(S.i>>2)%L.length]}
+function baseLine(){if(S.wait)return S.wait;if(S.view==='care')return S.done?S.done:CARE[hurt()].ask;const h=now(),L=isNight(h.h)&&(h.kind==='clear'||h.kind==='cloud')?LINES.night:LINES[h.kind];return L[(S.i>>2)%L.length]}
 
 /* ---------- colours ---------- */
 const DARK=hex('#07092B');
-function skin(){const h=now(),n=isNight(h.h)?1:0,own=n&&(h.kind==='clear'||h.kind==='cloud'),k=own?NIGHT:KINDS[h.kind],G=(c,a)=>mixc(hex(c),DARK,own?0:a*n);
+function skin(){const h=here(),n=isNight(h.h)?1:0,own=n&&(h.kind==='clear'||h.kind==='cloud'),k=own?NIGHT:KINDS[h.kind],G=(c,a)=>mixc(hex(c),DARK,own?0:a*n);
   const dusk=clamp(1-Math.abs(h.h-S.data.set)/1.6,0,1)+clamp(1-Math.abs(h.h-S.data.rise)/1.6,0,1);
-  if(S.look==='face')return{bg:G(k.bg,.62),tip:G(k.tip,.42),root:G(k.root,.55),rim:mixc(hex(k.lit),[.4,.5,1],n*.6),sun:n?[.45,.5,.75]:h.kind==='snow'?[.42,.42,.42]:[.78,.76,.72],amb:n?[.55,.56,.66]:[.52,.53,.58],ink:n?[1,1,1]:hex(k.ink),tray:G(k.tray,.5),lit:hex(k.lit),iris:hex(({rain:'#2FA4FF',snow:'#3C7DD9',storm:'#FFD21F',heat:'#7A2A00',cloud:'#0A8E7F',smog:'#7A5A1E'})[own?'clear':h.kind]||'#A8480B')};
+  if(S.look==='face'&&S.view==='care'&&h.kind==='smog')k.now={tip:mixc(hex('#B0925C'),hex('#FFE3A8'),S.prog),root:mixc(hex('#4A3212'),hex('#B07A2A'),S.prog)};else k.now=null;
+  if(S.look==='face')return{bg:G(k.bg,.62),tip:k.now?k.now.tip:G(k.tip,.42),root:k.now?k.now.root:G(k.root,.55),rim:mixc(hex(k.lit),[.4,.5,1],n*.6),sun:n?[.45,.5,.75]:h.kind==='snow'?[.42,.42,.42]:[.78,.76,.72],amb:n?[.55,.56,.66]:[.52,.53,.58],ink:n?[1,1,1]:hex(k.ink),tray:G(k.tray,.5),lit:hex(k.lit),iris:hex(({rain:'#2FA4FF',snow:'#3C7DD9',storm:'#FFD21F',heat:'#7A2A00',cloud:'#0A8E7F',smog:'#7A5A1E'})[own?'clear':h.kind]||'#A8480B')};
   const g=({rain:.55,storm:.9,cloud:.25,smog:.3,snow:.1})[h.kind]||0;
-  let tip=mixc([1,1,1],[.50,.53,.66],g),root=mixc([.60,.70,.90],[.19,.20,.36],g);if(h.kind==='smog'){tip=[.93,.85,.70];root=[.52,.42,.28]}
+  let tip=mixc([1,1,1],[.50,.53,.66],g),root=mixc([.60,.70,.90],[.19,.20,.36],g);if(h.kind==='smog'&&S.view==='care'){const d=S.prog;tip=mixc([.80,.68,.47],[1,1,1],d);root=mixc([.38,.28,.16],[.60,.70,.90],d)}else if(h.kind==='smog'){tip=[.93,.85,.70];root=[.52,.42,.28]}
   const late=h.h===S.data.set+1;const sun=late?[.75,.40,.42]:n?[.40,.46,.68]:mixc([.44,.42,.36],[.80,.36,.20],dusk),amb=late?[.58,.42,.55]:n?[.42,.45,.62]:mixc([.55,.58,.64],[.62,.45,.60],dusk);
   return{bg:[0,0,0],tip,root,rim:n?[.35,.45,.95]:mixc([.55,.75,1],[1,.55,.35],dusk),sun,amb,ink:[1,1,1],tray:[0,0,0],lit:[1,1,1],iris:hex('#2C6BD6')};}
 const SKY={night:['#060B2E','#141C5C','#3A3F92'],dawn:['#3E6FC4','#F2A98F','#FFD9A0'],day:['#0E6FE0','#3E9BF5','#A6DBFF'],dusk:['#2B2A7C','#D7527A','#FFA25A']};
 const WASH={rain:['#1D3A66','#42648F','#7E9AB5'],storm:['#120F33','#2C2760','#5B4C93'],snow:['#5E86B8','#93B7DC','#D5E8F7'],cloud:['#3F7CB8','#76A9D6','#BBD8EA'],smog:['#8C6D3F','#B79257','#DDBE86'],heat:['#E8590C','#FF9130','#FFD27A']};
-function sky(){const o=now(),h=o.h,r=S.data.rise,s=S.data.set;let a='day',b='day',k=0;
+function sky(){const o=here(),h=o.h,r=S.data.rise,s=S.data.set;let a='day',b='day',k=0;
   if(h<r-1||h>=s+2)a=b='night';else if(h<r+1){a='dawn';b='dawn'}else if(h<r+2){a='dawn';b='day';k=.5}else if(h>=s-1&&h<s){a='day';b='dusk';k=.55}else if(h>=s){a=b='dusk'}
   let c=SKY[a].map((x,i)=>mixc(hex(x),hex(SKY[b][i]),k));const w=WASH[o.kind];if(w)c=c.map((x,i)=>mixc(x,hex(w[i]),isNight(h)?.35:.88));return c}
 const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(' ')})`;
@@ -57,31 +67,31 @@ const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(' ')})`;
 /* ---------- static parts ---------- */
 function layout(){const r=$('#screen').getBoundingClientRect();W=$('#screen').clientWidth;H=$('#screen').clientHeight;U=W/393;$('#screen').style.setProperty('--u',U+'px');
   fit();ui()}
-let q=1;function fit(){let d=Math.min(devicePixelRatio||1,2)*q;const px=W*H*d*d,cap=APP?1.05e6:1.5e6;if(px>cap)d*=Math.sqrt(cap/px);
+let q=1;function fit(){let d=Math.min(devicePixelRatio||1,2)*q;const px=W*H*d*d,cap=(APP?1.05e6:1.5e6)*q;if(px>cap)d*=Math.sqrt(cap/px);
   const c=$('#gl');c.width=Math.round(W*d);c.height=Math.round(H*d);const f=$('#fx'),e=Math.min(devicePixelRatio||1,2);f.width=W*e;f.height=H*e;f.getContext('2d').setTransform(e,0,0,e,0,0)}
 let combFor=null;
-function ui(){const D=S.data,o=now(),sk=skin(),st=$('#screen').style;
-  $('#screen').dataset.look=S.look;$('#screen').dataset.night=isNight(o.h)?1:0;
-  st.setProperty('--ink',css(sk.ink));st.setProperty('--tray',css(sk.tray));st.setProperty('--lit',css(sk.lit));
+function ui(){const D=S.data,o=now(),z=here(),sk=skin(),st=$('#screen').style;
+  $('#screen').dataset.look=S.look;$('#screen').dataset.view=S.view;$('#screen').classList.toggle('done',!!S.done);$('#nights').textContent=fluff()?`Care · ${fluff()}`:'Care';$('#screen').dataset.night=isNight(z.h)?1:0;
+  st.setProperty('--ink',css(sk.ink));st.setProperty('--tray',css(sk.tray));st.setProperty('--lit',css(sk.lit));st.setProperty('--sheet',S.look==='face'?css(sk.tray):isNight(o.h)?'#11184F':'#0B3A78');
   if(S.look==='face')st.setProperty('--bg',css(sk.bg));else{const c=sky();st.setProperty('--s1',css(c[0]));st.setProperty('--s2',css(c[1]));st.setProperty('--s3',css(c[2]));const lum=c[2][0]*.3+c[2][1]*.6+c[2][2]*.1;st.setProperty('--low',lum>.5?'#0A2347':'#fff')}
-  $('#city').textContent=D.city;$('#temp').textContent=o.t+'°';$('#when').textContent=S.i===D.at?'Now':clock(o.h);
-  $('#f1').textContent=o.feels+'°';$('#f2').textContent=o.rain+'%';$('#f3').textContent=o.wind+' km/h';$('#f4').textContent=o.aqi??'–';if(S.wait){$('#temp').textContent='...';for(const k of[1,2,3,4])$('#f'+k).textContent='–'}
-  $('#screen').classList.toggle('wait',!!S.wait);badal&&badal.setText(S.wait?'...':o.t+'°');$('#rl').textContent=o.kind==='snow'?'Snow':'Rain';if(S.look==='sky')$('#hint').textContent=`Drag the ${isNight(o.h)?'moon':'sun'} to change the hour`;
+  $('#city').textContent=D.city;$('#temp').textContent=deg(o.t);$('#when').textContent=S.i===D.at?(APP&&D.sample&&!S.wait?'Pretend weather':'Now'):clock(o.h);
+  $('#f1').textContent=deg(o.feels);$('#f2').textContent=o.rain+'%';$('#f3').textContent=o.wind+' km/h';$('#f4').textContent=o.aqi??'–';if(S.wait){$('#temp').textContent='...';for(const k of[1,2,3,4])$('#f'+k).textContent='–'}
+  $('#screen').classList.toggle('wait',!!S.wait);badal&&badal.setText(S.wait?'...':S.view==='care'?'':deg(o.t));snd.set(S.wait?'cloud':isNight(z.h)&&(z.kind==='clear'||z.kind==='cloud')?'night':z.kind);$('#rl').textContent=o.kind==='snow'?'Snow':'Rain';if(S.look==='sky')$('#hint').textContent=`Drag the ${isNight(o.h)?'moon':'sun'} to change the hour`;
   if(combFor!==D){combFor=D;const lo=Math.min(...D.hours.map(x=>x.t)),hi=Math.max(...D.hours.map(x=>x.t));
     $('#teeth').replaceChildren(...D.hours.map((x,i)=>{const b=document.createElement('i');b.style.height=34+58*(x.t-lo)/Math.max(1,hi-lo)+'%';if(x.rain>=40)b.className='w';return b}));
     $('#marks').replaceChildren(...[0,6,12,18].map(i=>{const b=document.createElement('span');b.textContent=clock(D.hours[i].h);b.style.left=(i+.5)/24*100+'%';return b}));$('#hour').max=D.hours.length-1}
   [...$('#teeth').children].forEach((b,i)=>b.classList.toggle('on',i===S.i));
-  $('#hour').value=S.i;$('#hour').setAttribute('aria-valuetext',`${clock(o.h)}, ${o.t} degrees, ${KINDS[o.kind].name}`);
-  $('#live').textContent=`${D.city}, ${clock(o.h)}. ${o.t} degrees, feels like ${o.feels}. ${KINDS[o.kind].name}. Rain ${o.rain} percent.`;
-  placeSun();if(time>=lineT)paintLine(baseLine());
+  $('#hour').value=S.i;$('#hour').setAttribute('aria-valuetext',`${clock(o.h)}, ${deg(o.t)}, ${KINDS[o.kind].name}`);
+  $('#live').textContent=`${D.city}, ${clock(o.h)}. ${deg(o.t)}, feels like ${deg(o.feels)}. ${KINDS[o.kind].name}. Rain ${o.rain} percent.`;
+  still0();placeSun();if(time>=lineT)paintLine(baseLine());
   document.querySelectorAll('[data-look]').forEach(b=>b.tagName==='BUTTON'&&b.setAttribute('aria-pressed',b.dataset.look===S.look));
   document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',(S.live?'live':S.kind)===b.dataset.kind))}
 function sunPos(hf){const r=S.data.rise,s=S.data.set+1,n=isNight(Math.floor(hf));let k;if(!n)k=(hf-r+.5)/(s-r+.5);else{const L=24-(s-r+.5);k=((hf-s+24)%24)/L}
-  k=clamp(k,0,1);const a=Math.PI*(1-k);return{x:W/2+Math.cos(a)*W*.405,y:H*.43-Math.sin(a)*H*.305,n}}
+  k=clamp(k,0,1);const a=Math.PI*(1-k);return{x:W/2+Math.cos(a)*W*.405,y:H*.395-Math.sin(a)*H*.27,n}}
 function placeSun(){const p=sunPos(now().h),e=$('#sun');e.style.transform=`translate(${p.x}px,${p.y}px)`;e.classList.toggle('moon',p.n);
   const c=now().kind;e.style.opacity=({rain:.35,storm:.18,smog:.75,snow:.6})[c]||1;S.sun=p}
 function setHour(i,by){i=clamp(Math.round(i),0,S.data.hours.length-1);if(i===S.i)return;const k=now().kind,nn=isNight(now().h);S.i=i;if(by&&!used){used=true;$('#hint').classList.add('gone')}
-  if(k!==now().kind||nn!==isNight(now().h)){lineT=0;spr.vs+=2.4}else spr.vs+=.25;ui();if(APP&&by)post({tick:1})}
+  if(k!==now().kind||nn!==isNight(now().h)){lineT=0;spr.vs+=2.4}else spr.vs+=.25;ui();if(by){const T=S.data.hours.map(x=>x.t);snd.tick((now().t-Math.min(...T))/Math.max(1,Math.max(...T)-Math.min(...T)));post({tick:1})}}
 function setData(d,kind){S.data=d;S.kind=kind;S.i=d.at;combFor=null;lineT=0;spr.vs+=3;joy=0;ui()}
 function setLook(l){S.look=l;lineT=0;spr.vs=4;parts=[];beads=[];$('#hint').textContent=l==='face'?'Comb him to change the hour':'Drag the sun to change the hour';ui();warm=0}
 const post=o=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(o));
@@ -89,7 +99,7 @@ const post=o=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(J
 /* ---------- weather in front of him ---------- */
 let parts=[],beads=[],warm=0;
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k=now().kind,face=S.look==='face',want=still?0:({rain:face?70:90,storm:face?90:110,snow:face?60:70,smog:26})[k]||0;
+function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k=here().kind,face=S.look==='face',dirt=S.view==='care'?1-S.prog:1,want=still?0:({rain:face?70:90,storm:face?90:110,snow:face?60:70,smog:26})[k]*(S.view==='care'?(k==='smog'?dirt:0):1)|0;
   const top=()=>face?rnd(-60,-10):g.cy+g.R*rnd(.35,.8),X=()=>face?rnd(-40,W+20):g.cx+g.R*rnd(-1.25,1.25);
   while(parts.length<want){const s=rnd(.5,1);parts.push({x:X(),y:warm?top():face?rnd(-40,H):rnd(g.cy,H),s,p:rnd(0,6),k})}
   if(parts.length>want)parts.length=want;warm=1;const wind=k==='storm'?.42:k==='rain'?.10:.0;
@@ -99,7 +109,7 @@ function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k
     else{p.x+=14*p.s*dt;if(p.x>W+90)p.x=-90;const r=(60+70*p.s)*U,y=(p.p/6)*H;const gr=c.createRadialGradient(p.x,y,0,p.x,y,r);gr.addColorStop(0,face?'rgba(120,92,48,.15)':'rgba(120,92,48,.07)');gr.addColorStop(1,'rgba(120,92,48,0)');c.fillStyle=gr;c.fillRect(p.x-r,y-r,2*r,2*r)}
     if(p.y>H+30||p.x<-60){p.x=X();p.y=top()}}
   // beads that run down his face: rain, or sweat
-  const bw=still?0:k==='rain'?9:k==='heat'?5:0;if(beads.length<bw&&Math.random()<dt*3)beads.push({x:rnd(-.62,.62),y:rnd(.55,.9),v:0,w:rnd(.7,1.25),z:rnd(.2,1.2)});
+  const bw=still?0:S.view==='care'&&S.prog>.6?0:k==='rain'?9:k==='heat'?5:0;if(beads.length<bw&&Math.random()<dt*3)beads.push({x:rnd(-.62,.62),y:rnd(.55,.9),v:0,w:rnd(.7,1.25),z:rnd(.2,1.2)});
   beads=beads.filter(b=>{b.z-=dt;if(b.z<0){b.v=Math.min(.9,b.v+dt*rnd(0,1.3));b.y-=b.v*dt;if(Math.random()<dt*1.2){b.z=rnd(.1,.6);b.v*=.2}}
     for(const s of[-1,1]){const dx=b.x-s*g.ex*1.12,dy=b.y-g.ey;if(Math.abs(dx)<g.er*1.35&&dy>0&&dy<g.er*1.6)b.x+=Math.sign(dx||1)*dt*b.v*.9}
     const x=g.cx+(b.x+g.yaw*.8)*g.R*1.05,y=g.cy-(b.y+g.sq*.1)*g.R,r=6.4*b.w*U*(face?1:.7);if(x<-20||x>W+20)return false;
@@ -110,26 +120,28 @@ function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k
 }
 
 /* ---------- one frame ---------- */
-var geo=function(){const f=S.look==='face';return f?{cx:W/2,cy:H*.56,R:Math.min(W*.51,H*.25),ex:.285,ey:.20,er:.178}:{cx:W/2,cy:H*.625+(still?0:Math.sin(time*.9)*5*U),R:Math.min(W*.315,H*.155),ex:.25,ey:.14,er:.192}};
-function frame(t){const dt=Math.min(.05,t-last||.016);last=t;time+=dt;const f=KINDS[now().kind].f,o=now(),night=isNight(o.h),face=S.look==='face',g=geo();
+var geo=function(){const f=S.look==='face';return f?{cx:W/2,cy:H*(S.view==='care'?.56:.535),R:Math.min(W*.51,H*.25),ex:.285,ey:.20,er:.178}:{cx:W/2,cy:H*(S.view==='care'?.56:.575)+(still?0:Math.sin(time*.9)*5*U),R:Math.min(W*.315,H*.155),ex:.25,ey:.14,er:.192}};
+function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KINDS[here().kind].f,o=here(),night=isNight(o.h),face=S.look==='face',g=geo();
   const calm=night&&(o.kind==='clear'||o.kind==='cloud');
   // targets
   joy=Math.max(0,joy-dt*.55);pet=Math.max(0,pet-dt*.5);const happy=clamp(joy+pet*.9,0,1);
   Object.assign(tgt,{smile:lerp(f.smile,1.15,happy),open:face?lerp(f.open,1.12,happy):lerp(({storm:.7,heat:.6,snow:.32,rain:.2,clear:.5})[o.kind]??.12,.75,happy),round:lerp(face?f.round:({storm:.7,snow:.32,heat:.3})[o.kind]||0,.1,happy),lid:lerp(calm?.12:f.lid,.75,happy),low:lerp(f.low,-.12,happy),tilt:lerp(f.tilt,0,happy),
-    blush:Math.max(f.blush,happy),len:f.len*(face?1:.92),wet:f.wet||0,snow:f.snow||0,stat:f.stat||0,hot:f.hot||0,droop:f.droop||.12,wobble:(f.wobble||0)*(1-happy),pup:f.pup||(night?1.18:1)+happy*.12,wind:clamp((o.wind-10)/45,0,.9)+(f.windy||0)*.4,shiver:f.shiver||0});
-  const slow={snow:.9,wet:1.6};for(const k in tgt)cur[k]=cur[k]===undefined?tgt[k]:lerp(cur[k],tgt[k],1-Math.exp(-dt*(slow[k]||7)));
+    blush:Math.max(f.blush,happy),len:f.len*(face?1:.92)*(1+.02*fluff()+(S.view==='care'?S.prog*.12:0)),wet:f.wet||0,snow:f.snow||0,stat:f.stat||0,hot:f.hot||0,droop:f.droop||.12,wobble:(f.wobble||0)*(1-happy),pup:f.pup||(night?1.18:1)+happy*.12,wind:clamp((o.wind-10)/45,0,.9)+(f.windy||0)*.4,shiver:f.shiver||0});
+  if(S.view==='care'&&!S.done){const d=1-S.prog;for(const k of['wet','snow','stat','hot','droop','shiver'])tgt[k]*=d;if(o.kind==='heat'&&ptr.on)tgt.wind=.8;tgt.lid=lerp(tgt.lid,.8,S.prog);tgt.smile=lerp(tgt.smile,.9,S.prog*S.prog);if(o.kind==='storm')tgt.wet=.8*d}
+  const slow={snow:S.view==='care'?6:.9,wet:S.view==='care'?6:1.6};for(const k in tgt)cur[k]=cur[k]===undefined?tgt[k]:lerp(cur[k],tgt[k],1-Math.exp(-dt*(slow[k]||7)));
   if(!cur.c)cur.c=skin();{const s=skin(),k=1-Math.exp(-dt*6);for(const n in s)cur.c[n]=mixc(cur.c[n],s[n],k)}
   // pointer, or the sun in look 2, or a lazy wander
   const idle=time-ptr.t>2.5;let lx,ly;if(!idle){lx=(ptr.x-g.cx)/(g.R*1.3);ly=-(ptr.y-(g.cy-g.ey*g.R))/(g.R*1.5)}
   else if(!face&&S.sun&&Math.sin(time*.35)>-.5){lx=(S.sun.x-g.cx)/(g.R*1.4);ly=(g.cy-S.sun.y)/(g.R*2.2)}
   else{const a=Math.floor(time/2.3);lx=Math.sin(a*12.9)*.55;ly=Math.sin(a*7.7)*.22}
   lx=clamp(lx,-1,1);ly=clamp(ly,-.8,.8);cur.lx=lerp(cur.lx||0,lx,1-Math.exp(-dt*14));cur.ly=lerp(cur.ly||0,ly,1-Math.exp(-dt*14));
-  const sp=(k,v,to,s,d)=>{spr[v]+=((to-spr[k])*s-spr[v]*d)*dt;spr[k]+=spr[v]*dt};sp('yaw','vy',lx*(face?.26:.34),60,9);sp('pitch','vp',-ly*.2,60,9);sp('sq','vs',0,210,11);
+  const sp=(k,v,to,s,d)=>{for(let n=Math.ceil(dt/.017),h=dt/n;n--;){spr[v]+=((to-spr[k])*s-spr[v]*d)*h;spr[k]+=spr[v]*h}};sp('yaw','vy',lx*(face?.26:.34),60,9);sp('pitch','vp',-ly*.2,60,9);sp('sq','vs',0,210,11);
+  snd.purr(pet>.25&&ptr.on?Math.min(.5,pet*.5):0);
   // blink
   if(time>nextBlink){blink=1;nextBlink=time+rnd(1.8,5)}blink=Math.max(0,blink-dt*7);const bl=still?0:Math.sin(Math.min(1,blink)*Math.PI);
   const shut=v=>lerp(v,-1.05+.9*0,bl),lidR=shut(cur.lid);
   // storm
-  if(o.kind==='storm'&&!still){if(time>nextFlash){flash=1;nextFlash=time+rnd(2.4,6);spr.vs-=3;joy=0}}flash=Math.max(0,flash-dt*3.2);
+  if(o.kind==='storm'&&!still&&!(S.view==='care')){if(time>nextFlash){flash=1;S.view||snd.thunder();nextFlash=time+rnd(2.4,6);spr.vs-=3;joy=0}}flash=Math.max(0,flash-dt*3.2);
   touchK=lerp(touchK,ptr.on||(!idle&&ptr.over)?1:0,1-Math.exp(-dt*9));ptr.vx*=.9;ptr.vy*=.9;
   const hx=(ptr.x-g.cx)/g.R*.92-spr.yaw*.9,hy=-(ptr.y-g.cy)/g.R*.92+spr.pitch*.9;if(!idle){tx=hx;ty=hy}
   const br=still?0:Math.sin(time*1.9)*.012,sh=cur.shiver&&!still?Math.sin(time*46)*.006*cur.shiver:0,b=spr.sq*.05;
@@ -138,40 +150,83 @@ function frame(t){const dt=Math.min(.05,t-last||.016);last=t;time+=dt;const f=KI
     sq:[1+br-b,1-br+b,1],yaw:spr.yaw,pitch:spr.pitch,roll:(still?0:Math.sin(time*.7)*.02)+spr.yaw*.12,touch:[tx,ty,touchK,0],tv:[clamp(ptr.vx*.05,-1.2,1.2),clamp(-ptr.vy*.05,-1.2,1.2)],dens:face?62:46,
     ...cur.c,sunDir:sun,mask,ex:g.ex,ey:g.ey,er:g.er,el:1,erK:1,lidL:lidR,lidR:lidR,low:lerp(cur.low,-.2,bl*.6),tilt:cur.tilt,look:[cur.lx*.52,cur.ly*.42,.8],pup:cur.pup,
     mouth:face?[0,mask?-.36:-.235,mask?.47:.47,mask?.29:.36]:[0,mask?-.26:-.20,mask?.30:.17,mask?.19:.18],smile:cur.smile,open:cur.open,round:cur.round,wobble:cur.wobble,ny:face?-.055:-.065,nr:face?.072:.066,text:face};
+  if(badal.dead){const z=g.R*(face?3.08:3.82),e=$('#still');e.style.width=z+'px';e.style.transform=`translate(${g.cx-z/2+spr.yaw*g.R*.35}px,${g.cy-z*(face?.545:.515)+spr.pitch*g.R*.25}px) rotate(${st.roll}rad) scale(${st.sq[0]},${st.sq[1]})`;if(face){const m=$('#temp');m.style.top=g.cy+g.R*({rain:.45,storm:.45,snow:.40,smog:.42}[o.kind]||.37)-33*U+'px';m.style.left=spr.yaw*g.R*.5+'px'}else $('#temp').style.top=$('#temp').style.left=''}
   badal.draw(st);fx(dt,{...g,yaw:spr.yaw,sq:spr.sq});
   if(lineT&&time>lineT){lineT=0;paintLine(baseLine())}
 }
-/* keep it smooth: fewer pixels, then fewer hairs, when a phone is slow */
-let acc=0,cnt=0;function watch(ms){acc+=ms;if(++cnt<45&&acc<1600)return;const a=acc/cnt;acc=cnt=0;if(a>24){const k=a>90?.6:.82;if(badal.shells>26)badal.shells-=a>90?16:6;else if(q>.42){q*=k;fit()}else if(badal.shells>14)badal.shells-=4}}
-let prev=0,odd=0;function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;const d=ms-prev;prev=ms;if(d<2000&&!badal.dead)watch(d);
+/* Speed. A new frame is only drawn once the phone has finished the last one, so a weak phone gets slower, never stuck.
+   It starts light and grows more hair while the phone keeps up. If even the lightest is too much, still pictures take over. */
+const LEVELS=[[.36,9],[.46,13],[.6,18],[.74,24],[.88,30],[1,36],[1,46]];let warmup=5,level=2,ceil=6,fence=null,sent=0,waits=0,fast=0,slowSum=0,slowN=0;
+function setLevel(n){level=clamp(n,0,ceil);[q,badal.shells]=LEVELS[level];fit();waits=fast=slowSum=slowN=0}
+function lite(){if(badal.dead)return;badal.dead=true;document.documentElement.classList.add('nogl');keep({level:-1});still0()}
+function still0(){if(!badal||!badal.dead)return;const o=here(),n=isNight(o.h)&&(o.kind==='clear'||o.kind==='cloud');const src=PICS[(S.look==='face'?'f_':'s_')+(n?'night':o.kind)];if($('#still').src!==src)$('#still').src=src}
+function busy(ms){if(!fence)return false;const gl=badal.gl;if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&ms-sent<4000)return true;gl.deleteSync(fence);fence=null;const d=ms-sent;
+  if(warmup>0){warmup--;return false}slowSum+=Math.min(d,1500);slowN++;fast=d<22?fast+1:0;const a=slowSum/slowN;
+  if(level===0&&slowN>=8&&a>130){lite();return true}
+  if(slowN>=(a>90?level?4:12:24)){if(a>30&&level){ceil=Math.max(0,level-1);setLevel(level-(a>90?2:1));keepLevel()}else slowSum=slowN=0}
+  if(fast>70&&level<ceil){setLevel(level+1);keepLevel()}return false}
+const keepLevel=()=>{P.level=level;APP&&post({prefs:P})};
+let odd=0;function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;
   if(APP&&time-ptr.t>4&&(odd^=1))return; // half the frames when nobody is touching him, to save battery
-  frame(ms/1000)}
+  if(!badal.dead){if(busy(ms))return;frame(ms/1000);if(badal.dead)return;const gl=badal.gl;fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();sent=ms}else frame(ms/1000)}
 
 /* ---------- hands ---------- */
 function poke(x,y){const g=geo(),px=(x-g.cx)/g.R-spr.yaw*.9,py=-(y-g.cy)/g.R,o=now(),e=Math.hypot(Math.abs(px)-g.ex*1.1,py-g.ey*1.05)<g.er*1.15;spr.vs-=4.5;
-  if(Math.hypot(px,py)>1.35)return;if(S.wait){post({retry:1});return}
+  if(Math.hypot(px,py)>1.35)return;if(S.wait){post({retry:1});return}snd.boop();
   if(e){blink=1;say(['Ow. That’s my eye.','I need that one.'][Math.random()*2|0])}
   else if(Math.hypot(px,py+.06)<.13){joy=1;say(o.aqi==null?'I can’t smell the air here.':o.aqi>150?`Air is ${o.aqi}. Wear a mask.`:o.aqi>100?`Air is ${o.aqi}. So-so to breathe.`:`Air is ${o.aqi}. Take a deep one.`)}
   else if(py>.62){joy=.6;say(o.wind>30?`Wind ${o.wind}. Hold on to your hat.`:`Wind ${o.wind}. Hair stays put.`)}
-  else if(py<-.1&&Math.abs(px)<.5){joy=.8;say(o.feels===o.t?'It feels just like it says.':`It feels like ${o.feels}°, really.`)}
-  else{joy=1;say(['Hehe. Again.','That tickles.','Yes, I’m real fluff.'][Math.random()*3|0])}post({tick:2})}
+  else if(py<-.1&&Math.abs(px)<.5){joy=.8;say(o.feels===o.t?'It feels just like it says.':`It feels like ${deg(o.feels)}, really.`)}
+  else{joy=1;snd.giggle();lineT=0;say(['Hehe. Again.','That tickles.','Yes, I’m real fluff.'][Math.random()*3|0])}post({tick:2})}
 function bind(){const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r=$('#screen').getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
-  const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(pet>.9&&mv>500&&time>lineT){say('Mmm. Don’t stop.')}}}
+  const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(S.view==='care')brushAt(x,y);if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(S.view==='care'&&!S.done){S.prog=Math.min(1,S.prog+d/U/3600);$('#fill').style.width=S.prog*100+'%';if(S.prog>=1)brushDone()}if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(pet>.9&&mv>500&&time>lineT&&!S.view){say('Mmm. Don’t stop.')}}}
     ptr.x=x;ptr.y=y;ptr.t=time;ptr.over=true;if(dragI!==undefined)setHour(dragI+(x-sx)/(W/17),true)};
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const[x,y]=loc(e);sx=x;sy=y;mv=0;t0=time;ptr.on=true;ptr.x=x;ptr.y=y;ptr.t=time;ptr.vx=ptr.vy=0;const g=geo();dragI=S.look==='sky'&&y<g.cy-g.R*.95?S.i:undefined});
-  el.addEventListener('pointermove',move);const up=()=>{if(ptr.on&&mv<9&&dragI===undefined&&time-t0<.6)poke(ptr.x,ptr.y);ptr.on=false;dragI=undefined};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',()=>ptr.over=false);
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const[x,y]=loc(e);sx=x;sy=y;mv=0;t0=time;ptr.on=true;ptr.x=x;ptr.y=y;ptr.t=time;ptr.vx=ptr.vy=0;snd.wake();const g=geo();if(S.view==='care')brushAt(x,y);dragI=!S.view&&S.look==='sky'&&y<g.cy-g.R*.95?S.i:undefined});
+  el.addEventListener('pointermove',move);const up=()=>{if(ptr.on&&mv<9&&dragI===undefined&&time-t0<.6&&!S.view)poke(ptr.x,ptr.y);ptr.on=false;dragI=undefined};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',()=>ptr.over=false);
   $('#hour').addEventListener('input',e=>{setHour(+e.target.value,true);ptr.t=time;const r=$('#hour').getBoundingClientRect(),s=$('#screen').getBoundingClientRect(),k=W/s.width;ptr.x=((r.left-s.left)+r.width*(S.i+.5)/24)*k;ptr.y=(r.top-s.top)*k;ptr.over=false});
-  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.look){setLook(b.dataset.look);post({look:b.dataset.look})}if(b.dataset.city){S.live=true;post({city:b.dataset.city})}
+  document.addEventListener('visibilitychange',()=>document.hidden?snd.sleep():snd.wake());document.addEventListener('pointerdown',()=>snd.wake(),true);
+  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;act(b);if(b.dataset.look){setLook(b.dataset.look);keep({look:b.dataset.look})}
     if(b.dataset.kind){if(b.dataset.kind==='live'){S.live=true;S.real?setData(S.real,'live'):post({retry:1})}else{S.live=false;S.wait='';setData(sample(b.dataset.kind),b.dataset.kind)}ui()}
-    if(b.id==='try')$('#panel').classList.toggle('open');else if(APP&&!e.target.closest('#panel'))$('#panel').classList.remove('open')})}
+  });
+  let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);const v=e.target.value.trim();$('#note').textContent='';if(v.length<2){hits(CITY);return}qt=setTimeout(()=>APP?post({search:v}):hits(CITY.filter(c=>c.name.toLowerCase().startsWith(v.toLowerCase()))),APP?350:0)});
+  $('#clock').addEventListener('change',e=>{if(e.target.value)remind(e.target.value)})}
 window.setWeather=d=>{S.wait='';S.real=d;if(S.live)setData(d,'live')};
-window.setWait=(m,city)=>{S.wait=m;if(city)S.data.city=city;lineT=0;ui();document.querySelectorAll('[data-city]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===city))};
-window.setCities=(a,on)=>{$('#cities').replaceChildren(...a.map(c=>{const b=document.createElement('button');b.dataset.city=b.textContent=c;b.setAttribute('aria-pressed',c===on);return b}));$('#cityset').hidden=false};
-window.demo=(l,k)=>{setLook(l);if(k){S.live=false;S.wait='';setData(sample(k),k)}};
-async function start(){if(APP){document.documentElement.classList.add('app');$('#panel').prepend($('#ctl'));S.live=true;S.wait='Looking outside.'}else $('[data-kind=live]').remove();
+window.setWait=(m,city)=>{S.wait=m;if(city)S.data.city=city;lineT=0;ui();};
+window.setHits=(a,q)=>{if(q===$('#q').value.trim())hits(a)};window.setNote=t=>{$('#note').textContent=t;$('#wnote').textContent=t};window.setRemind=(v,t)=>{keep({remind:v});$('#rnote').textContent=t||'';sync()};
+window.setPrefs=p=>{Object.assign(P,p||{});if(P.level===-1)lite();else if(P.level>=0&&!badal.dead)setLevel(P.level);snd.mute(P.mute);sync();setLook(P.look)};window.back=()=>go('');window.setVersion=v=>$('#ver').textContent=v;window.openView=v=>go(v);
+window.demo=(l,k,v)=>{setLook(l);if(v)setTimeout(()=>go(v),900);if(k){S.live=false;S.wait='';setData(sample(k),k)}};
+async function start(){if(APP){document.documentElement.classList.add('app');$('#play').append($('#kinds'));S.live=true;S.wait='Looking outside.'}else{$('[data-kind=live]').remove();try{Object.assign(P,JSON.parse(localStorage.getItem('badal')||'{}'))}catch{}S.look=P.look;snd.mute(P.mute)}
   try{await document.fonts.load('80px "Bagel Fat One"','0123°')}catch{}
   try{badal=new Badal($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
   if(badal.dead)document.documentElement.classList.add('nogl');
-  if(APP)badal.shells=36;badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();new ResizeObserver(layout).observe($('#screen'));
+  if(!badal.dead)setLevel(APP?2:4);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
   post({ready:1});if(!window.__manual)requestAnimationFrame(loop)}
+
+/* ---------- the other screens ---------- */
+const CITY=['Peshawar','Lahore','Karachi','Islamabad','Quetta','Multan','Abbottabad','Skardu'].map(name=>({name}));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pic=(k,l=S.look)=>{const i=el('img');i.alt='';i.src=PICS[(l==='face'?'f_':'s_')+k];i.draggable=false;return i};
+function go(v){if(S.view==='care'&&v!=='care'){S.done='';S.prog=0}S.view=v;S.done='';lineT=0;document.querySelectorAll('.view').forEach(e=>{const o=e.id==='v-'+v;e.classList.toggle('open',o);e.inert=!o});post({open:!!v});
+  if(v==='week'){S.day=0;week()}if(v==='today')today();if(v==='care'){S.prog=0;$('#fill').style.width=0;$('#brushy').dataset.tool=CARE[hurt()].t;careNote();ptr.t=-9;brushAt(W*.5,H*.36)}
+  ui();const f=v&&$('#v-'+v);if(f){f.tabIndex=-1;f.style.outline='none';f.scrollTop=0;f.focus({preventScroll:true})}}
+function brushAt(x,y){const w=S.done?0:ptr.on?Math.sin(time*22)*(CARE[hurt()].t==='fan'?22:3):0;$('#brushy').style.transform=`translate(${x}px,${y}px) rotate(${clamp((x/W-.5)*26,-16,16)+w}deg)`}
+function tomorrow(){const d=S.data.days[1];return`Tomorrow ${deg(d.hi)}. ${wear(d.kind,d.kind==='heat'?40:d.hi-1)}`}
+function careNote(){const b=P.brush,t=brushDay(new Date()),n=streakNow(b,t),N=`${n} ${n>1?'days':'day'} in a row.`;$('#bnote').textContent=S.done||b&&b.last===t?`${N} ${n<14?'He gets fluffier every day.':'As fluffy as it gets.'}`:n?`${CARE[hurt()].do} and he tells you tomorrow. ${N}`:`${CARE[hurt()].do} and he tells you tomorrow.`;
+  const L=(P.log||[]).slice(-14);$('#diary').replaceChildren(...Array.from({length:14},(_,i)=>{const e=el('i'),x=L[i];if(x){e.style.background=KINDS[x.k].tip;e.title=`${x.d}, ${KINDS[x.k].name}`}return e}));$('#diary').setAttribute('aria-label',`Weather he lived through: ${L.map(x=>KINDS[x.k].name).join(', ')||'none yet'}`)}
+function brushDone(){const t=brushDay(new Date()),k=hurt(),log=(P.log||[]).filter(x=>x.d!==t);log.push({d:t,k});keep({brush:brushed(P.brush,t),log:log.slice(-60)});S.done=tomorrow();joy=1;pet=1;spr.vs+=6;snd.giggle();ui();say(S.done,9e3);post({tick:3});careNote()}
+const DAYLINE={clear:'Clear and easy.',cloud:'Soft clouds.',rain:'Rain on and off.',snow:'Snow is coming.',heat:'Very hot.',smog:'The air is bad.',storm:'Storms and wind.'};
+function week(){const D=S.data.days,box=$('#days'),face=S.look==='face',hi=Math.max(...D.map(d=>d.hi)),lo=Math.min(...D.map(d=>d.hi));box.className=face?'bands':'clouds';
+  box.replaceChildren(...D.map((d,i)=>{const b=el('button','day'),K=KINDS[d.kind];b.dataset.day=i;b.setAttribute('aria-expanded',i===S.day);b.setAttribute('aria-label',`${d.d}, ${DAYLINE[d.kind]} High ${deg(d.hi)}, low ${deg(d.lo)}`);
+    if(face){b.style.background=K.bg;b.style.color=K.ink;const m=el('span','more');m.append(el('b','',DAYLINE[d.kind]),el('span','',wear(d.kind,d.kind==='heat'?40:d.hi-1)),el('span','',`${d.kind==='snow'?'Snow':'Rain'} ${d.rain}%   Wind ${d.wind} km/h`));const n=el('span','dn');n.append(el('b','',d.d),m);const t=el('span','tt');t.append(el('b','',deg(d.hi)),el('span','',deg(d.lo)));b.append(n,pic(d.kind),t)}
+    else{b.style.setProperty('--y',(hi-d.hi)/Math.max(1,hi-lo)*100);b.append(pic(d.kind),el('b','',deg(d.hi)),el('span','',deg(d.lo)),el('em','',d.d))}return b}));
+  const d=D[S.day];$('#dayinfo').replaceChildren(el('b','',`${d.d}. ${DAYLINE[d.kind]}`),el('span','',wear(d.kind,d.kind==='heat'?40:d.hi-1)),el('span','',`${d.kind==='snow'?'Snow':'Rain'} ${d.rain}%, wind ${d.wind} km/h, UV ${d.uv}`))}
+function today(){const o=S.data.hours[S.data.at],D=S.data,F=h=>{const m=Math.round(h%1*60);return`${Math.floor(h)%12||12}:${String(m).padStart(2,'0')} ${h<12?'am':'pm'}`};$('#peek').replaceChildren(pic(o.kind));$('#sum').textContent=outlook(D.hours.slice(D.at));$('#wear').textContent=wear(o.kind,o.feels);
+  const rows=[['Feels like',deg(o.feels),o.feels-o.t>2?'Warmer than it says':o.t-o.feels>2?'Colder than it says':'Same as it says',null],['Air quality',o.aqi??'–',airName(o.aqi),(o.aqi??0)/300],['UV',o.uv,uvName(o.uv),o.uv/11],['Humidity',o.hum+'%',o.hum>70?'Sticky':o.hum<30?'Dry':'Comfortable',o.hum/100],['Wind',o.wind+' km/h',windName(o.wind),o.wind/70],['Sun',F(D.riseAt??D.rise),`Sets ${F(D.setAt??D.set)}`,null]];
+  $('#rows').replaceChildren(...rows.map(([a,b,c,k])=>{const li=el('li'),t=el('div');t.append(el('span','',a),el('b','',b),el('small','',c));li.append(t);if(k!=null){const m=el('i'),f=el('i');f.style.width=clamp(k,.03,1)*100+'%';m.append(f);li.append(m)}return li}))}
+function hits(a){$('#cities').replaceChildren(...a.map(c=>{const b=el('button','row');b.append(el('b','',c.name));if(c.region)b.append(el('span','',c.region));b.setAttribute('aria-pressed',c.name===S.data.city);b.onclick=()=>{S.live=true;if(APP)post({city:c});else{S.data.city=c.name;ui()}go('')};return b}));if(!a.length)$('#note').textContent='No city with that name.'}
+function remind(v){if(APP)post({remind:v});else{keep({remind:v});$('#rnote').textContent=v?'The phone app will remind you.':'';sync()}}
+function sync(){$('#mute').setAttribute('aria-pressed',P.mute);$('#mute').setAttribute('aria-label',P.mute?'Turn sounds on':'Turn sounds off');document.querySelectorAll('[data-sound]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sound==='off')===P.mute));document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.unit==='f')===P.f));document.querySelectorAll('[data-remind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.remind===(P.remind||'')));$('#clock').value=P.remind||'21:00';$('#clockwrap').hidden=!P.remind}
+function act(b){const d=b.dataset;if(b.id==='mute'||d.sound){const m=d.sound?d.sound==='off':!P.mute;keep({mute:m});snd.wake();snd.mute(m);sync();if(!m)snd.boop()}
+  if(d.go!==undefined)go(d.go);if(d.unit){keep({f:d.unit==='f'});sync();ui()}if(d.day!==undefined){S.day=+d.day;snd.tick(S.day/6);if(S.look==='face')document.querySelectorAll('.day').forEach((e,i)=>e.setAttribute('aria-expanded',i===S.day));else week()}
+  if(d.remind!==undefined)remind(d.remind?(P.remind||'21:00'):null);if(b.id==='here'){go('');S.live=true;APP?post({here:1}):0}if(b.id==='addw')APP?post({widget:1}):$('#wnote').textContent='This works in the phone app.'}
 start();

@@ -15,7 +15,7 @@
       "package": "com.uzairdesign.markhorweather.v2",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#2A62FF",
+        "backgroundColor": "#1F7DF5",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -35,13 +35,45 @@
         {
           "image": "./assets/splash.png",
           "imageWidth": 220,
-          "backgroundColor": "#2A62FF"
+          "backgroundColor": "#1F7DF5"
         }
       ],
       [
         "expo-location",
         {
           "locationWhenInUsePermission": "Show the weather where you are."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notify.png",
+          "color": "#FFB400"
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/BagelFatOne.ttf",
+            "./assets/fonts/GabaritoBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Badal",
+              "label": "Badal Weather",
+              "description": "Badal wears your weather right now",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "maxResizeWidth": "600dp",
+              "maxResizeHeight": "300dp",
+              "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
         }
       ]
     ]

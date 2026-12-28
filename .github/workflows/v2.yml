@@ -3,7 +3,7 @@ name: Badal v2
 on:
   push:
     branches: [v2]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', '.github/workflows/**', '.github/ios-v2.sh']
 permissions:
   contents: read
 concurrency: { group: v2, cancel-in-progress: true }

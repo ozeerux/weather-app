@@ -12,7 +12,7 @@ env:
   EXPO_PUBLIC_UPDATES: https://raw.githubusercontent.com/${{ github.repository }}/updates-v2
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4

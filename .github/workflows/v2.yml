@@ -6,7 +6,7 @@ on:
     paths-ignore: ['**.md']
 permissions:
   contents: read
-concurrency: v2
+concurrency: { group: v2, cancel-in-progress: true }
 env:
   EXPO_PUBLIC_BUILD: ${{ github.run_number }}
   EXPO_PUBLIC_UPDATES: https://raw.githubusercontent.com/${{ github.repository }}/updates-v2
@@ -109,7 +109,7 @@ jobs:
             ios-shots/
             badal-v2-ios-simulator.zip
   shots: # pictures from both test phones, on a branch that can be read without signing in
-    needs: [smoke, ios]
+    needs: [smoke]
     if: always() && needs.smoke.result != 'skipped'
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -119,8 +119,21 @@ jobs:
         with: { path: ../got }
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -q --orphan shots-v2; git rm -rfq .; cp -r ../got/android-shots ../got/ios . 2>/dev/null || true; rm -f ios/*.zip
+          git checkout -q --orphan shots-v2; git rm -rfq .; cp -r ../got/android-shots . || true
           git add -A; git commit -qm "Test pictures"; git push -qf origin shots-v2
+  ios-pictures:
+    needs: [ios]
+    if: always() && needs.ios.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ios, path: ../got }
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan shots-ios; git rm -rfq .; cp -r ../got/ios-shots .
+          git add -A; git commit -qm "iPhone pictures"; git push -qf origin shots-ios
   release:
     needs: [check, apk, smoke]
     runs-on: ubuntu-latest

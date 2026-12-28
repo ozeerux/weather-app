@@ -3,7 +3,8 @@
 set -uo pipefail
 APP=com.uzairdesign.markhorweather.v2; mkdir -p smoke
 shot() { adb exec-out screencap -p > "smoke/$1.png"; }
-alive() { adb shell pidof "$APP" > /dev/null || { adb logcat -d > smoke/log.txt; echo "::error::The app closed itself ($1)"; exit 1; }; }
+alive() { adb shell pidof "$APP" > /dev/null || { adb logcat -d > smoke/log.txt; { grep -A 22 -E "FATAL EXCEPTION|Fatal signal|beginning of crash" smoke/log.txt; grep -E "ReactNativeJS| E AndroidRuntime|lowmemorykiller|ActivityManager.*markhorweather" smoke/log.txt; } | cut -c1-260 | head -60 > smoke/why.txt
+  echo "::error::The app closed itself ($1)%0A$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' smoke/why.txt)"; exit 1; }; }
 adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
 adb logcat -c; adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1

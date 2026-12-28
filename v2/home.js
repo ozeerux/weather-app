@@ -156,15 +156,15 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
 }
 /* Speed. A new frame is only drawn once the phone has finished the last one, so a weak phone gets slower, never stuck.
    It starts light and grows more hair while the phone keeps up. If even the lightest is too much, still pictures take over. */
-const LEVELS=[[.36,9],[.46,13],[.6,18],[.74,24],[.88,30],[1,36],[1,46]];let warmup=5,level=2,ceil=6,fence=null,sent=0,waits=0,fast=0,slowSum=0,slowN=0;
+const LEVELS=[[.36,9],[.46,13],[.6,18],[.74,24],[.88,30],[1,36],[1,46]];let climb=true,warmup=5,level=2,ceil=6,fence=null,sent=0,waits=0,fast=0,slowSum=0,slowN=0;
 function setLevel(n){level=clamp(n,0,ceil);[q,badal.shells]=LEVELS[level];fit();waits=fast=slowSum=slowN=0}
 function lite(){if(badal.dead)return;badal.dead=true;document.documentElement.classList.add('nogl');keep({level:-1});still0()}
 function still0(){if(!badal||!badal.dead)return;const o=here(),n=isNight(o.h)&&(o.kind==='clear'||o.kind==='cloud');const src=PICS[(S.look==='face'?'f_':'s_')+(n?'night':o.kind)];if($('#still').src!==src)$('#still').src=src}
 function busy(ms){if(!fence)return false;const gl=badal.gl;if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&ms-sent<4000)return true;gl.deleteSync(fence);fence=null;const d=ms-sent;
   if(warmup>0){warmup--;return false}slowSum+=Math.min(d,1500);slowN++;fast=d<22?fast+1:0;const a=slowSum/slowN;
   if(level===0&&slowN>=8&&a>130){lite();return true}
-  if(slowN>=(a>90?level?4:12:24)){if(a>30&&level){ceil=Math.max(0,level-1);setLevel(level-(a>90?2:1));keepLevel()}else slowSum=slowN=0}
-  if(fast>70&&level<ceil){setLevel(level+1);keepLevel()}return false}
+  if(slowN>=(a>90?level?4:12:24)){if(a>30&&level){climb=false;ceil=Math.max(0,level-1);setLevel(level-(a>90?2:1));keepLevel()}else slowSum=slowN=0}
+  if(fast>(climb?14:70)&&level<ceil){setLevel(level+1);keepLevel()}return false}
 const keepLevel=()=>{P.level=level;APP&&post({prefs:P})};
 let odd=0;function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;
   if(APP&&time-ptr.t>4&&(odd^=1))return; // half the frames when nobody is touching him, to save battery
@@ -193,13 +193,13 @@ function bind(){const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r
 window.setWeather=d=>{S.wait='';S.real=d;if(S.live)setData(d,'live')};
 window.setWait=(m,city)=>{S.wait=m;if(city)S.data.city=city;lineT=0;ui();};
 window.setHits=(a,q)=>{if(q===$('#q').value.trim())hits(a)};window.setNote=t=>{$('#note').textContent=t;$('#wnote').textContent=t};window.setRemind=(v,t)=>{keep({remind:v});$('#rnote').textContent=t||'';sync()};
-window.setPrefs=p=>{Object.assign(P,p||{});if(P.level===-1)lite();else if(P.level>=0&&!badal.dead)setLevel(P.level);snd.mute(P.mute);sync();setLook(P.look)};window.back=()=>go('');window.setVersion=v=>$('#ver').textContent=v;window.openView=v=>go(v);
+window.setPrefs=p=>{Object.assign(P,p||{});if(P.level===-1)lite();else if(P.level>=0&&!badal.dead)setLevel(Math.min(P.level,3));snd.mute(P.mute);sync();setLook(P.look)};window.back=()=>go('');window.setVersion=v=>$('#ver').textContent=v;window.openView=v=>go(v);
 window.demo=(l,k,v)=>{setLook(l);if(v)setTimeout(()=>go(v),900);if(k){S.live=false;S.wait='';setData(sample(k),k)}};
 async function start(){if(APP){document.documentElement.classList.add('app');$('#play').append($('#kinds'));S.live=true;S.wait='Looking outside.'}else{$('[data-kind=live]').remove();try{Object.assign(P,JSON.parse(localStorage.getItem('badal')||'{}'))}catch{}S.look=P.look;snd.mute(P.mute)}
   try{await document.fonts.load('80px "Bagel Fat One"','0123°')}catch{}
   try{badal=new Badal($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
   if(badal.dead)document.documentElement.classList.add('nogl');
-  if(!badal.dead)setLevel(APP?2:4);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
+  if(!badal.dead){setLevel(APP?0:4);const g=badal.gl,x=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(APP&&!window.__manual&&/swiftshader|llvmpipe|software|translator/i.test(n)){badal.dead=true;document.documentElement.classList.add('nogl')}}badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
   post({ready:1});if(!window.__manual)requestAnimationFrame(loop)}
 
 /* ---------- the other screens ---------- */

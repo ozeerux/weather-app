@@ -7,8 +7,9 @@ alive() { adb shell pidof "$APP" > /dev/null || { adb logcat -d > smoke/log.txt;
   echo "::error::The app closed itself ($1)%0A$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' smoke/why.txt)"; exit 1; }; }
 adb shell settings put global hide_error_dialogs 1
 adb install -r android/app/build/outputs/apk/release/app-release.apk || exit 1
+sleep 45 # let the fresh phone finish starting up
 adb logcat -c; adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1
-sleep 45; alive open; shot 1-open
+sleep 45; alive open; adb logcat -d | grep -q "ANR in $APP" && echo '::warning::It froze while opening'; shot 1-open
 tap() { # tap a button by its text
   for _ in 1 2 3 4 5 6; do
     adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml > smoke/ui.xml 2>/dev/null

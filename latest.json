@@ -1,20 +1,18 @@
 {
-  "build": 7,
-  "version": "2.0.7",
+  "build": 11,
+  "version": "2.0.11",
   "runtime": "4171d442b6d8",
   "apk": "https://github.com/ozeerux/weather-app/releases/download/v2.0.7/badal-v2.apk",
   "notes": {
     "en": [
-      "Now is measured: the real reading from the nearest airport, and the clock moves with the minute",
-      "The widget is alive: he sways, looks around and blinks",
-      "Icons for feels like, rain, wind and air",
-      "Sounds moved into Settings"
+      "Fixed: his fur stays sharp, also with battery saver on",
+      "No more blurry moment when the app opens",
+      "He comes back sharp after you leave the app and return"
     ],
     "ur": [
-      "درجہ حرارت اب قریبی ہوائی اڈے کی اصل پیمائش سے",
-      "ویجٹ میں بادل حرکت کرتا ہے",
-      "نئے آئیکن",
-      "آوازیں سیٹنگز میں"
+      "بیٹری سیور میں بھی بال صاف رہتے ہیں",
+      "ایپ کھلتے وقت دھندلا نہیں ہوتا",
+      "واپس آنے پر بھی صاف"
     ]
   }
 }

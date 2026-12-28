@@ -76,6 +76,8 @@ function Home() {
       const demo = Platform.OS === 'ios' ? Settings.get('demo') : null;
       if (typeof demo === 'string') setTimeout(() => call('demo', ...demo.split(':')), 1500);
     }
+    if (m.ready) setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 2500); // never keep anyone waiting
+    if (typeof m.note === 'string') console.log('BADAL', m.note);
     if (m.drawn) SplashScreen.hideAsync().catch(() => {}); // his sharp fur is on the screen
     if (m.prefs) { prefs.current = { ...prefs.current, page: m.prefs }; writePrefs(prefs.current); refreshWidget(prefs.current, data.current); plan(m.prefs, data.current); }
     if (typeof m.open === 'boolean') open.current = m.open;

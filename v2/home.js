@@ -162,8 +162,8 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
     ...cur.c,sunDir:sun,mask,ex:g.ex,ey:g.ey,er:g.er,el:1,erK:1,lidL:lidR,lidR:lidR,low:lowR,tilt:cur.tilt,look:[cur.lx*.52,cur.ly*.42,.8],pup:cur.pup,
     mouth:face?[0,mask?-.36:-.235,mask?.47:.47,mask?.29:.36]:[0,mask?-.26:-.20,mask?.30:.17,mask?.19:.18],smile:cur.smile,open:cur.open,round:cur.round,wobble:cur.wobble,ny:face?-.055:-.065,nr:face?.072:.066,text:face};
   if(badal.rub)puppet(st,dt,g,o,f,face,happy,bliss,onHim);
-  const soft=badal.dead||(badal.rub&&!badal.cur);if(soft!==S.soft){S.soft=soft;document.documentElement.classList.toggle('nogl',soft);if(!soft){fit();kick=time+1.2}if(!soft||badal.dead)post({drawn:1})}
-  if(kick&&time>kick){kick=0;fit();if(APP)console.info('badal drawn',$('#gl').width,$('#gl').height,'level',level,'ms',Math.round(took),'err',badal.gl?badal.gl.getError():'dead')} // Android can keep showing an empty canvas until its size is set again
+  const soft=badal.dead||(badal.rub&&(!badal.cur||(APP&&seen<3)));if(soft!==S.soft){S.soft=soft;document.documentElement.classList.toggle('nogl',soft);if(!soft){fit();kick=time+1.2}if(!soft||badal.dead)post({drawn:1})}
+  if(kick&&time>kick){kick=0;fit();} // Android can keep showing an empty canvas until its size is set again
   if(soft){const z=g.R*(face?3.08:3.82),e=$('#still');e.style.width=z+'px';e.style.transform=`translate(${g.cx-z/2+spr.yaw*g.R*.35}px,${g.cy-z*(face?.545:.515)+spr.pitch*g.R*.25}px) rotate(${st.roll}rad) scale(${st.sq[0]},${st.sq[1]})`}
   if(face&&soft){const m=$('#temp');m.style.top=g.cy+g.R*({rain:.45,storm:.45,snow:.40,smog:.42}[o.kind]||.37)-33*U+'px';m.style.left=spr.yaw*g.R*.5+'px'}else if($('#temp').style.top)$('#temp').style.top=$('#temp').style.left='';
   badal.draw(st);fx(dt,{...g,yaw:spr.yaw,sq:spr.sq});
@@ -191,13 +191,13 @@ window.fur=(n,a,b)=>badal.add(n,a,b).catch(()=>{delete asked[n]});
 /* Speed. A new frame is only drawn once the phone has finished the last one, so a slow phone shows fewer frames and never
    gets stuck. He stays sharp: battery saver (30 frames a second) or a busy moment is no reason to blur him. Only a phone that
    needs more than a fifth of a second for one frame gets a slightly smaller picture, and it gets the sharp one back when it can. */
-const LEVELS=[.72,.86,1];let warmup=8,level=2,fence=null,sent=0,took=0,slowSum=0,slowN=0,easy=0;
-function setLevel(n){level=clamp(n,0,2);q=LEVELS[level];fit();slowSum=slowN=easy=0}
+const LEVELS=[.42,.60,.80,1],TOP=3;let seen=0,frames=0,warmup=3,level=TOP,fence=null,sent=0,took=0,slowSum=0,slowN=0,easy=0;
+function setLevel(n){level=clamp(n,0,TOP);q=LEVELS[level];fit();slowSum=slowN=easy=0}
 function still0(){if(!badal)return;const o=here(),src=PICS[pic1(S.look,o.kind,dark(o))];if($('#still').src!==src)$('#still').src=src}
-function done(ms){const gl=badal.gl;if(!fence)return true;if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&ms-sent<4000)return false;gl.deleteSync(fence);fence=null;took=ms-sent;
+function done(ms){const gl=badal.gl;if(!fence)return true;if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&ms-sent<4000)return false;gl.deleteSync(fence);fence=null;took=ms-sent;frames++;if(badal.cur)seen++; // the simple picture stays until real ones are finished
   if(warmup>0){warmup--;return true}slowSum+=Math.min(took,1000);slowN++;easy=took<70?easy+1:0;
-  if(slowN>=12){if(slowSum/slowN>200&&level)setLevel(level-1);else slowSum=slowN=0}
-  if(easy>150&&level<2)setLevel(level+1);return true}
+  const a=slowSum/slowN;if(slowN>=3&&a>500&&level)setLevel(level-2);else if(slowN>=12){if(a>200&&level)setLevel(level-1);else slowSum=slowN=0}
+  if(easy>150&&level<TOP)setLevel(level+1);return true}
 let odd=0;function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;
   if(!badal.dead&&badal.gl.isContextLost())return;if(!badal.dead&&!done(ms))return; // looked at on every tick, so a skipped frame is never mistaken for a slow one
   if(APP&&time-ptr.t>4&&calm2<=0&&(odd^=1))return; // half the frames when nobody is touching him, to save battery
@@ -212,7 +212,7 @@ function poke(x,y){const g=geo(),px=(x-g.cx)/g.R-spr.yaw*.9,py=-(y-g.cy)/g.R,o=n
   else if(py>9){joy=.6;say(o.wind>30?`Wind ${o.wind}. Hold on to your hat.`:`Wind ${o.wind}. Hair stays put.`)}
   else if(py<-.1&&Math.abs(px)<.5){joy=.8;say(o.feels===o.t?'It feels just like it says.':`It feels like ${deg(o.feels)}, really.`)}
   else{joy=1;snd.giggle();lineT=0;say(['Hehe. Again.','That tickles.','Yes, I’m real fluff.'][Math.random()*3|0])}post({tick:2})}
-function bind(){const cv=$('#gl');cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fence=null;badal.cur=null});
+function bind(){const cv=$('#gl');cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fence=null;seen=0;badal.cur=null});
   cv.addEventListener('webglcontextrestored',()=>{fence=null;asked={};kick=time+1.2;try{badal=new Puppet(cv);badal.txt=null;ui()}catch(e){console.error(e)}}); // Android may take the graphics away while the app is in the background
   const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r=$('#screen').getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
   const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(S.view==='care')brushAt(x,y);if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(false){say('Mmm. Don’t stop.')}}}
@@ -235,8 +235,8 @@ window.demo=(l,k,v)=>{S.snap=true;setLook(l);if(v)setTimeout(()=>go(v),900);if(k
 async function start(){if(APP){document.documentElement.classList.add('app');$('#play').append($('#kinds'));S.live=true;S.wait='Looking outside.'}else{$('[data-kind=live]').remove();try{Object.assign(P,JSON.parse(localStorage.getItem('badal')||'{}'))}catch{}S.look=P.look;snd.mute(P.mute)}
   try{await document.fonts.load('80px "Bagel Fat One"','0123°')}catch{}
   try{badal=new(window.__studio?Badal:Puppet)($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
-  if(badal.dead)document.documentElement.classList.add('nogl','dead');else setLevel(2);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
-  post({ready:1});if(!window.__manual)requestAnimationFrame(loop)}
+  if(badal.dead)document.documentElement.classList.add('nogl','dead');else setLevel(TOP);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
+  post({ready:1});if(APP)for(const t of[2,6,15,40])setTimeout(()=>post({note:`${t}s frames ${frames} level ${level} took ${Math.round(took)} size ${$('#gl').width}x${$('#gl').height} fur ${badal.cur} soft ${S.soft} err ${badal.dead?'dead':badal.gl.getError()}`}),t*1000);if(!window.__manual)requestAnimationFrame(loop)}
 
 /* ---------- the other screens ---------- */
 const CITY=['Peshawar','Lahore','Karachi','Islamabad','Quetta','Multan','Abbottabad','Skardu'].map(name=>({name}));

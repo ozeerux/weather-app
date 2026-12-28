@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "Markhor Weather",
-    "slug": "markhor-weather",
-    "version": "1.0.0",
+    "name": "Badal",
+    "slug": "badal-weather",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#2583cc",
+    "backgroundColor": "#FFB400",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.uzairdesign.markhorweather"
+      "bundleIdentifier": "com.uzairdesign.markhorweather.v2"
     },
     "android": {
-      "package": "com.uzairdesign.markhorweather",
+      "package": "com.uzairdesign.markhorweather.v2",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#f2b632",
+        "backgroundColor": "#2A62FF",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
@@ -34,47 +34,14 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",
-          "imageWidth": 180,
-          "backgroundColor": "#2583cc"
+          "imageWidth": 220,
+          "backgroundColor": "#2A62FF"
         }
       ],
       [
         "expo-location",
         {
           "locationWhenInUsePermission": "Show the weather where you are."
-        }
-      ],
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/notify.png",
-          "color": "#b3293a"
-        }
-      ],
-      [
-        "react-native-android-widget",
-        {
-          "fonts": [
-            "./assets/fonts/Baloo2_800ExtraBold.ttf",
-            "./assets/fonts/Figtree_700Bold.ttf",
-            "./assets/fonts/NotoNastaliqUrdu_600SemiBold.ttf"
-          ],
-          "widgets": [
-            {
-              "name": "Markhor",
-              "label": "Markhor Weather",
-              "description": "The weather now, worn by a markhor",
-              "minWidth": "110dp",
-              "minHeight": "110dp",
-              "targetCellWidth": 4,
-              "targetCellHeight": 2,
-              "resizeMode": "horizontal|vertical",
-              "maxResizeWidth": "600dp",
-              "maxResizeHeight": "300dp",
-              "previewImage": "./assets/widget-preview.png",
-              "updatePeriodMillis": 1800000
-            }
-          ]
         }
       ]
     ]

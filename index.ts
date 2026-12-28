@@ -1,6 +1,3 @@
 import { registerRootComponent } from 'expo';
-import App from './App';
-import { startWidget } from './src/widgetTask';
-
+import App from './src/v2/App';
 registerRootComponent(App);
-startWidget();

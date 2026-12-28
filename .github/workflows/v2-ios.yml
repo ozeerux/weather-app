@@ -25,7 +25,7 @@ jobs:
         run: |
           xcodebuild -version
           W=$(ls -d ios/*.xcworkspace); S=$(basename "$W" .xcworkspace)
-          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          xcodebuild -workspace "$W" -scheme "$S" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO > xc.log 2>&1 || { xcodebuild -version | head -1 > why.txt; grep -E "error:|fatal error|The following build commands failed" xc.log | sort -u | cut -c1-400 | head -20 >> why.txt; tail -12 xc.log | cut -c1-300 >> why.txt; echo "::error::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' why.txt | perl -pe 's/\n/%0A/g')"; exit 1; }
           cp -R build/Build/Products/Release-iphonesimulator/*.app Badal.app; ditto -c -k --keepParent Badal.app badal-v2-ios-simulator.zip
       - run: bash .github/ios-v2.sh Badal.app
       - uses: actions/upload-artifact@v4

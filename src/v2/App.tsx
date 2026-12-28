@@ -12,6 +12,7 @@ import { CITIES } from '../copy';
 import { cacheKey, load, save } from '../store';
 import { BUILD } from '../update';
 import { fetchForecast, type Forecast, nowAt, type Place, searchPlaces } from '../weather';
+import { FUR } from './fur';
 import { HOME } from './homeHtml';
 import { type Prefs, readPrefs, writePrefs } from './prefs';
 import { allowed, onTap, plan } from './remind';
@@ -74,6 +75,8 @@ function Home() {
     if (m.city) { const p = typeof m.city.i === 'number' ? found.current[m.city.i] : CITIES.find(c => c.name === m.city.name); if (p) move(p); }
     if (m.here) locate();
     if (m.retry) show();
+    if (typeof m.fur === 'string' && FUR[m.fur]) call('fur', m.fur, ...FUR[m.fur]());
+    if (m.purr) (m.purr === 2 ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light) : Haptics.selectionAsync()).catch(() => {});
     if (m.remind !== undefined) { const ok = !m.remind || (await allowed().catch(() => false)); call('setRemind', ok ? m.remind : null, ok ? '' : 'Turn on notifications for Badal in your phone’s settings first.'); }
     if (m.widget) { if (!(await addWidget())) call('setNote', Platform.OS === 'android' ? 'Hold an empty spot on your Home screen, tap Widgets, then Badal.' : 'The widget is on Android for now.'); }
     if (m.link) Linking.openURL('https://open-meteo.com/').catch(() => {});
@@ -81,8 +84,8 @@ function Home() {
     if (m.tick === 2) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     if (m.tick === 3) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
-  // The page already leaves room for the iPhone home bar (34). A taller Android button bar needs the rest.
-  const before = `window.__app=1;document.documentElement&&document.documentElement.style.setProperty('--sb','${Math.max(0, inset.bottom - 34)}px');true;`;
+  // The page already leaves room for the thin iPhone home bar. Android's button bar sits on top of the page, so clear all of it.
+  const before = `window.__app=1;document.documentElement&&document.documentElement.style.setProperty('--sb','${Platform.OS === 'ios' ? Math.max(0, inset.bottom - 34) : Math.max(0, inset.bottom - 12)}px');true;`;
   return <View style={s.all}>
     <WebView<{}> ref={web} source={{ html: HOME, baseUrl: 'https://badal.app/' }} originWhitelist={['https://badal.app']} injectedJavaScriptBeforeContentLoaded={before} injectedJavaScript={before} onMessage={heard}
       style={s.all} containerStyle={s.all} bounces={false} scrollEnabled={false} overScrollMode="never" textZoom={100} setSupportMultipleWindows={false} contentInsetAdjustmentBehavior="never" hideKeyboardAccessoryView

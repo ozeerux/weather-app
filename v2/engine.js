@@ -33,7 +33,7 @@ precision highp float; precision highp int;
 in vec3 vN,vL,vW; in vec2 vF,vUV; in float vH; out vec4 o;
 uniform float uT,uWet,uSnow,uStatic,uDens,uBlush,uHot,uFlash; uniform int uMode,uMask;
 uniform vec3 uRoot,uTip,uRim,uSun,uAmb,uSunDir,uIris; uniform vec4 uEye,uMouth,uMS;
-uniform vec3 uLook; uniform vec4 uLid; uniform float uPup; uniform vec3 uNose; uniform sampler2D uTex; uniform float uText;
+uniform vec3 uLook; uniform vec4 uLid; uniform float uPup; uniform vec3 uNose; uniform sampler2D uTex; uniform float uText,uBake;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 // mouth: >0 inside. uMouth = cx,cy,halfW,halfH ; uMS = smile,open,round,wobble
@@ -51,7 +51,9 @@ void main(){
     if(uMask==1){md=maskD(vF); len*=1.-smoothstep(-.03,.0,md);} 
     else {md=m.x; if(front) len*=mix(1.,.0,smoothstep(-.10,.015,md))*.8+.2*(1.-smoothstep(-.02,.0,md));}
     float strap=0.; if(uMask==1){float sy=vF.y-uMouth.y-.12+.0*vF.x; strap=step(uMouth.z,abs(vF.x))*(1.-smoothstep(.012,.022,abs(sy-(abs(vF.x)-uMouth.z)*.35))); len*=1.-strap*.8;}
+    if(uBake>.5&&uBake<1.5&&ed<uEye.z*1.0&&vH<.001)discard;
     if(vH<.001){
+      if(uBake>1.5){o=vec4(front&&md>0.?1.:0.,clamp(vW.z/1.25,0.,1.),0.,1.);return;}
       vec3 c=uRoot*.75;
       if(front&&md>0.){
         vec2 u=(vF-uMouth.xy)/uMouth.zw;
@@ -75,6 +77,7 @@ void main(){
     float L=len*(.52+.48*r1)*(.8+.4*vn(vUV*5.)); float t=vH/max(L,.001); if(t>1.)discard;
     float gz=1.-abs(n.z); float rad=(.62+.5*gz*gz)*pow(1.-t,.55); float aa=fwidth(q.x)*.9+.02; float a=1.-smoothstep(rad-aa,rad+aa,d);
     a*=smoothstep(1.,.72,t); if(a<.04)discard;
+    if(uBake>1.5){o=vec4(0.,clamp(vW.z/1.25,0.,1.),0.,1.)*a;return;}
     float tipk=smoothstep(.0,.95,vH/max(len,.25));
     vec3 col=mix(uRoot,uTip,pow(tipk,.85)); col*=.86+.28*r2; 
     vec2 ch=vec2(abs(vF.x),vF.y)-vec2(uEye.x+.17,uEye.y-uEye.z*1.55); col=mix(col,vec3(1.,.36,.36),uBlush*.62*exp(-dot(ch,ch)*85.)*tipk);
@@ -100,13 +103,11 @@ void main(){
     float lt=smoothstep(-.012,.012,l.y-top), lb=smoothstep(.012,-.012,l.y-bot);
     vec3 lid=light(n,mix(uRoot,uTip,.55))*(.9+.1*vn(l.xy*40.)); lid=mix(lid,lid*.35,(1.-smoothstep(.02,.07,abs(l.y-top)))*step(top,l.y)); lid=mix(lid,lid*.45,(1.-smoothstep(.02,.06,abs(l.y-bot)))*step(l.y,bot));
     c=mix(c,lid,max(lt,lb)); o=vec4(c,1.); return; }
+  if(uBake>1.5){o=vec4(0.,clamp(vW.z/1.25,0.,1.),0.,1.);return;}
   // nose
   vec3 c=light(n,mix(uRoot*.28,vec3(.10,.05,.08),.5)); float s=pow(max(dot(reflect(-uSunDir,n),vec3(0,0,1)),0.),18.); c+=s*.8+smoothstep(.93,.97,dot(n,normalize(vec3(-.3,.6,.7))))*.35;
   c=mix(c,vec3(.95,.98,1.)*(.7+.3*n.y),uSnow*smoothstep(.22,.32,n.y+(vn(vL.xy*6.)-.5)*.2)); o=vec4(c,1.);
 }`;
-const lerp=(a,b,k)=>a+(b-a)*k, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const hex=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)/255);
-const mixc=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k));
 
 function shape(kind){ // cloud-like body: ellipsoid + soft puffs
   const face=kind==='face';
@@ -160,13 +161,13 @@ class Badal{
     v2('uRes',s.res);v2('uC',s.c);f('uR',s.R);f('uT',s.t);f('uLen',s.len);f('uWet',s.wet);f('uSnow',s.snow);f('uStatic',s.stat);f('uWind',s.wind);f('uDroop',s.droop);f('uShellN',this.shells);
     v3('uSq',s.sq);v4('uTouch',s.touch);v2('uTV',s.tv);f('uDens',s.dens);f('uBlush',s.blush);f('uHot',s.hot);f('uFlash',s.flash);i('uMask',s.mask?1:0);
     v3('uRoot',s.root);v3('uTip',s.tip);v3('uRim',s.rim);v3('uSun',s.sun);v3('uAmb',s.amb);v3('uSunDir',s.sunDir);v3('uIris',s.iris);
-    v4('uEye',[s.ex,s.ey,s.er,0]);v4('uMouth',s.mouth);v4('uMS',[s.smile,s.open,s.round,s.wobble]);v3('uNose',[0,s.ny,s.nr]);f('uText',+s.text||0);
+    v4('uEye',[s.ex,s.ey,s.er,0]);v4('uMouth',s.mouth);v4('uMS',[s.smile,s.open,s.round,s.wobble]);v3('uNose',[0,s.ny,s.nr]);f('uText',+s.text||0);f('uBake',s.bake||0);
     gl.bindTexture(gl.TEXTURE_2D,this.tex);
     const B=this.body[s.shape];gl.bindVertexArray(B.a);i('uMode',0);
     gl.drawElementsInstanced(gl.TRIANGLES,B.n,gl.UNSIGNED_SHORT,0,1);
     gl.bindVertexArray(this.ball.a);const on=(x,y)=>at(x,y,Math.sqrt(Math.max(0,1-x*x-y*y)));
     i('uMode',1);v3('uLook',s.look);f('uPup',s.pup);
-    for(const k of[-1,1]){const p=on(k*s.ex,s.ey),q=s.er*1.12*(k<0?s.el:s.erK);v3('uOff',[p[0],p[1],p[2]-q*.52]);v3('uScl',[q,q,q]);v4('uLid',[k<0?s.lidL:s.lidR,s.low,s.tilt*k,0]);gl.drawElements(gl.TRIANGLES,this.ball.n,gl.UNSIGNED_SHORT,0)}
+    for(const k of s.bake?[]:[-1,1]){const p=on(k*s.ex,s.ey),q=s.er*1.12*(k<0?s.el:s.erK);v3('uOff',[p[0],p[1],p[2]-q*.52]);v3('uScl',[q,q,q]);v4('uLid',[k<0?s.lidL:s.lidR,s.low,s.tilt*k,0]);gl.drawElements(gl.TRIANGLES,this.ball.n,gl.UNSIGNED_SHORT,0)}
     i('uMode',2);{const p=on(0,s.ny);v3('uOff',[p[0],p[1],p[2]+.02]);v3('uScl',[s.nr*1.25,s.nr*.86,s.nr*.8]);gl.drawElements(gl.TRIANGLES,this.ball.n,gl.UNSIGNED_SHORT,0)}
     gl.bindVertexArray(B.a);i('uMode',0);gl.drawElementsInstanced(gl.TRIANGLES,B.n,gl.UNSIGNED_SHORT,0,this.shells);
   }

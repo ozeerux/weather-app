@@ -40,3 +40,4 @@ yarn-error.*
 /ios
 /android
 src/v2/homeHtml.ts
+src/v2/fur/

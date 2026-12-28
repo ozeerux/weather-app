@@ -33,8 +33,8 @@ const keep=o=>{Object.assign(P,o);post({prefs:P});if(!APP)try{localStorage.setIt
 const deg=t=>Math.round(P.f?t*9/5+32:t)+'°',fluff=()=>Math.min(14,streakNow(P.brush,brushDay(new Date())));
 const wide={x:0,y:0};let W=393,H=852,U=1;
 const cur={},tgt={};let badal,last=0,time=0,line='',lineT=0,used=false;
-const ptr={x:0,y:0,on:false,t:-9,vx:0,vy:0,over:false},spr={yaw:0,vy:0,pitch:0,vp:0,sq:0,vs:0,roll:0};
-let pet=0,blink=0,nextBlink=2,joy=0,flash=0,nextFlash=1,touchK=0,tx=0,ty=0;
+const ptr={x:0,y:0,on:false,t:-9,vx:0,vy:0,over:false},spr={vr:0,yaw:0,vy:0,pitch:0,vp:0,sq:0,vs:0,roll:0};
+let pats=0,pet=0,blink=0,nextBlink=2,joy=0,flash=0,nextFlash=1,touchK=0,tx=0,ty=0;
 const isNight=h=>h<S.data.rise-.5||h>=S.data.set+1;
 const now=()=>S.data.hours[S.i];
 /* Care: what today's weather did to him, and the thing that fixes it. */
@@ -45,7 +45,7 @@ const here=()=>S.view==='care'?{...S.data.hours[S.data.at],h:12,wind:S.done?8:hu
 
 function say(s,ms=4200){line=s;snd.talk(s);lineT=time+ms/1000;paintLine(s)}
 function paintLine(s){const e=$('#line');if(e.textContent!==s){e.textContent=s;e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
-function baseLine(){if(S.wait)return S.wait;if(S.view==='care')return S.done?S.done:CARE[hurt()].ask;const h=now(),L=isNight(h.h)&&(h.kind==='clear'||h.kind==='cloud')?LINES.night:LINES[h.kind];return L[(S.i>>2)%L.length]}
+function baseLine(){if(S.wait)return S.wait;if(told===2&&!S.view)return'Zzz.';if(S.view==='care')return S.done?S.done:CARE[hurt()].ask;const h=now(),L=isNight(h.h)&&(h.kind==='clear'||h.kind==='cloud')?LINES.night:LINES[h.kind];return L[(S.i>>2)%L.length]}
 
 /* ---------- colours ---------- */
 const DARK=hex('#07092B');
@@ -67,7 +67,7 @@ const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(' ')})`;
 /* ---------- static parts ---------- */
 function layout(){const r=$('#screen').getBoundingClientRect();W=$('#screen').clientWidth;H=$('#screen').clientHeight;U=W/393;$('#screen').style.setProperty('--u',U+'px');
   fit();ui()}
-let q=1;function fit(){let d=Math.min(devicePixelRatio||1,2)*q;const px=W*H*d*d,cap=(APP?1.05e6:1.5e6)*q;if(px>cap)d*=Math.sqrt(cap/px);
+let q=1;function fit(){let d=Math.min(devicePixelRatio||1,2.6);const px=W*H*d*d;if(px>2.3e6)d*=Math.sqrt(2.3e6/px);d*=q;
   const c=$('#gl');c.width=Math.round(W*d);c.height=Math.round(H*d);const f=$('#fx'),e=Math.min(devicePixelRatio||1,2);f.width=W*e;f.height=H*e;f.getContext('2d').setTransform(e,0,0,e,0,0)}
 let combFor=null;
 function ui(){const D=S.data,o=now(),z=here(),sk=skin(),st=$('#screen').style;
@@ -93,7 +93,7 @@ function placeSun(){const p=sunPos(now().h),e=$('#sun');e.style.transform=`trans
 function setHour(i,by){i=clamp(Math.round(i),0,S.data.hours.length-1);if(i===S.i)return;const k=now().kind,nn=isNight(now().h);S.i=i;if(by&&!used){used=true;$('#hint').classList.add('gone')}
   if(k!==now().kind||nn!==isNight(now().h)){lineT=0;spr.vs+=2.4}else spr.vs+=.25;ui();if(by){const T=S.data.hours.map(x=>x.t);snd.tick((now().t-Math.min(...T))/Math.max(1,Math.max(...T)-Math.min(...T)));post({tick:1})}}
 function setData(d,kind){S.data=d;S.kind=kind;S.i=d.at;combFor=null;lineT=0;spr.vs+=3;joy=0;ui()}
-function setLook(l){S.look=l;lineT=0;spr.vs=4;parts=[];beads=[];$('#hint').textContent=l==='face'?'Comb him to change the hour':'Drag the sun to change the hour';ui();warm=0}
+function setLook(l){S.look=l;S.snap=true;lineT=0;spr.vs=4;parts=[];beads=[];$('#hint').textContent=l==='face'?'Comb him to change the hour':'Drag the sun to change the hour';ui();warm=0}
 const post=o=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(o));
 
 /* ---------- weather in front of him ---------- */
@@ -116,15 +116,21 @@ function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k
     c.save();c.translate(x,y);const st=1+b.v*.9;c.beginPath();c.moveTo(0,-r*1.5*st);c.bezierCurveTo(r*.5,-r*.5,r,-.1*r,r,.35*r);c.arc(0,.35*r,r,0,Math.PI);c.bezierCurveTo(-r,-.1*r,-r*.5,-r*.5,0,-r*1.5*st);
     const gr=c.createLinearGradient(0,-r,0,r*1.4);gr.addColorStop(0,'rgba(255,255,255,.15)');gr.addColorStop(1,'rgba(235,246,255,.75)');c.fillStyle=gr;c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.ellipse(-r*.35,r*.15,r*.2,r*.32,.4,0,7);c.fill();c.restore();
     return b.y>-.75&&bw>0});
+  zs=zs.filter(z=>(z.a+=dt*.42)<1);for(const z of zs){c.save();c.globalAlpha=Math.sin(z.a*Math.PI);c.fillStyle='#fff';c.strokeStyle='rgba(20,10,40,.45)';c.lineWidth=5*U;c.lineJoin='round';c.font=`${(22+26*z.a)*z.s*U}px "Bagel Fat One"`;const zx=g.cx+g.R*(.42+.30*z.a+.05*Math.sin(z.a*9)),zy=g.cy-g.R*(.55+.62*z.a);c.translate(zx,zy);c.rotate(.2);c.strokeText('z',0,0);c.fillText('z',0,0);c.restore()}
   if(flash>.02){c.fillStyle=`rgba(255,250,225,${flash*.55})`;c.fillRect(0,0,W,H)}
 }
 
 /* ---------- one frame ---------- */
+const geo0=l=>l==='face'?{ex:.285,ey:.20,er:.178}:{ex:.25,ey:.14,er:.192};
 var geo=function(){const f=S.look==='face';return f?{cx:W/2,cy:H*(S.view==='care'?.56:.535),R:Math.min(W*.51,H*.25),ex:.285,ey:.20,er:.178}:{cx:W/2,cy:H*(S.view==='care'?.56:.575)+(still?0:Math.sin(time*.9)*5*U),R:Math.min(W*.315,H*.155),ex:.25,ey:.14,er:.192}};
 function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KINDS[here().kind].f,o=here(),night=isNight(o.h),face=S.look==='face',g=geo();
   const calm=night&&(o.kind==='clear'||o.kind==='cloud');
   // targets
-  joy=Math.max(0,joy-dt*.55);pet=Math.max(0,pet-dt*.5);const happy=clamp(joy+pet*.9,0,1);
+  joy=Math.max(0,joy-dt*.55);pet=Math.max(0,pet-dt*.5);
+  const pvx=ptr.on&&dt?(ptr.x-(ptr.px??ptr.x))/g.R/dt:0,pvy=ptr.on&&dt?-(ptr.y-(ptr.py??ptr.y))/g.R/dt:0;ptr.px=ptr.on?ptr.x:undefined;ptr.py=ptr.y;ptr.wx=lerp(ptr.wx||0,pvx,.45);ptr.wy=lerp(ptr.wy||0,pvy,.45);
+  const onHim=ptr.on&&Math.hypot((ptr.x-g.cx)/1.15,ptr.y-g.cy)<g.R*1.1,rubbing=onHim&&Math.hypot(ptr.wx,ptr.wy)>.12&&S.view!=='care';
+  if(rubbing)calm2+=dt*.42;else calm2-=dt*(ptr.on?.05:calm2>.9?.16:.34);calm2=clamp(calm2,0,1.35);const bliss=sm(.12,.75,calm2);nap(rubbing);
+  const happy=clamp(joy+pet*.9,0,1)*(1-bliss*.5);
   Object.assign(tgt,{smile:lerp(f.smile,1.15,happy),open:face?lerp(f.open,1.12,happy):lerp(({storm:.7,heat:.6,snow:.32,rain:.2,clear:.5})[o.kind]??.12,.75,happy),round:lerp(face?f.round:({storm:.7,snow:.32,heat:.3})[o.kind]||0,.1,happy),lid:lerp(calm?.12:f.lid,.75,happy),low:lerp(f.low,-.12,happy),tilt:lerp(f.tilt,0,happy),
     blush:Math.max(f.blush,happy),len:f.len*(face?1:.92)*(1+.02*fluff()+(S.view==='care'?S.prog*.12:0)),wet:f.wet||0,snow:f.snow||0,stat:f.stat||0,hot:f.hot||0,droop:f.droop||.12,wobble:(f.wobble||0)*(1-happy),pup:f.pup||(night?1.18:1)+happy*.12,wind:clamp((o.wind-10)/45,0,.9)+(f.windy||0)*.4,shiver:f.shiver||0});
   if(S.view==='care'&&!S.done){const d=1-S.prog;for(const k of['wet','snow','stat','hot','droop','shiver'])tgt[k]*=d;if(o.kind==='heat'&&ptr.on)tgt.wind=.8;tgt.lid=lerp(tgt.lid,.8,S.prog);tgt.smile=lerp(tgt.smile,.9,S.prog*S.prog);if(o.kind==='storm')tgt.wet=.8*d}
@@ -135,51 +141,69 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
   else if(!face&&S.sun&&Math.sin(time*.35)>-.5){lx=(S.sun.x-g.cx)/(g.R*1.4);ly=(g.cy-S.sun.y)/(g.R*2.2)}
   else{const a=Math.floor(time/2.3);lx=Math.sin(a*12.9)*.55;ly=Math.sin(a*7.7)*.22}
   lx=clamp(lx,-1,1);ly=clamp(ly,-.8,.8);cur.lx=lerp(cur.lx||0,lx,1-Math.exp(-dt*14));cur.ly=lerp(cur.ly||0,ly,1-Math.exp(-dt*14));
-  const sp=(k,v,to,s,d)=>{for(let n=Math.ceil(dt/.017),h=dt/n;n--;){spr[v]+=((to-spr[k])*s-spr[v]*d)*h;spr[k]+=spr[v]*h}};sp('yaw','vy',lx*(face?.26:.34),60,9);sp('pitch','vp',-ly*.2,60,9);sp('sq','vs',0,210,11);
-  snd.purr(pet>.25&&ptr.on?Math.min(.5,pet*.5):0);
+  const sp=(k,v,to,s,d)=>{for(let n=Math.ceil(dt/.017),h=dt/n;n--;){spr[v]+=((to-spr[k])*s-spr[v]*d)*h;spr[k]+=spr[v]*h}};const lean=onHim?bliss:0;sp('yaw','vy',lx*(face?.26:.34)*(1-bliss*.4),60,9);sp('pitch','vp',lerp(-ly*.2,.10+Math.sin(time*1.1)*.03,bliss),lerp(60,16,bliss),lerp(9,6,bliss));sp('roll','vr',lean*clamp((ptr.x-g.cx)/g.R,-1,1)*.20+(1-lean)*bliss*.09,22,7);sp('sq','vs',0,210,11);
+  snd.purr(rubbing||calm2>.5?clamp(calm2,.15,1)*.75:0);
   // blink
   if(time>nextBlink){blink=1;nextBlink=time+rnd(1.8,5)}blink=Math.max(0,blink-dt*7);const bl=still?0:Math.sin(Math.min(1,blink)*Math.PI);
-  const shut=v=>lerp(v,-1.05+.9*0,bl),lidR=shut(cur.lid);
+  const shut=v=>lerp(v,-1.05,bl),lidR=lerp(shut(cur.lid),-.10,bliss),lowR=lerp(lerp(cur.low,-.2,bl*.6),-.06,bliss);
   // storm
   if(o.kind==='storm'&&!still&&!(S.view==='care')){if(time>nextFlash){flash=1;S.view||snd.thunder();nextFlash=time+rnd(2.4,6);spr.vs-=3;joy=0}}flash=Math.max(0,flash-dt*3.2);
   touchK=lerp(touchK,ptr.on||(!idle&&ptr.over)?1:0,1-Math.exp(-dt*9));ptr.vx*=.9;ptr.vy*=.9;
   const hx=(ptr.x-g.cx)/g.R*.92-spr.yaw*.9,hy=-(ptr.y-g.cy)/g.R*.92+spr.pitch*.9;if(!idle){tx=hx;ty=hy}
-  const br=still?0:Math.sin(time*1.9)*.012,sh=cur.shiver&&!still?Math.sin(time*46)*.006*cur.shiver:0,b=spr.sq*.05;
+  const br=still?0:Math.sin(time*lerp(1.9,1.25,bliss))*lerp(.012,.022,bliss),sh=cur.shiver&&!still?Math.sin(time*46)*.006*cur.shiver:0,b=spr.sq*.05;
   const sun=face||!S.sun?[-.35,.72,.6]:(()=>{const x=(S.sun.x-g.cx)/(W*.5),y=(g.cy-S.sun.y)/(H*.45),l=Math.hypot(x,y,.55);return[x/l,y/l,.55/l]})();
   const mask=!!f.mask,st={shape:S.look==='face'?'face':'cloud',t:time,res:[W,H],c:[g.cx+sh*g.R*2,g.cy],R:g.R,len:cur.len,wet:cur.wet,snow:cur.snow,stat:cur.stat,wind:cur.wind,droop:cur.droop,hot:cur.hot,flash:flash*.5,blush:cur.blush,
-    sq:[1+br-b,1-br+b,1],yaw:spr.yaw,pitch:spr.pitch,roll:(still?0:Math.sin(time*.7)*.02)+spr.yaw*.12,touch:[tx,ty,touchK,0],tv:[clamp(ptr.vx*.05,-1.2,1.2),clamp(-ptr.vy*.05,-1.2,1.2)],dens:face?62:46,
-    ...cur.c,sunDir:sun,mask,ex:g.ex,ey:g.ey,er:g.er,el:1,erK:1,lidL:lidR,lidR:lidR,low:lerp(cur.low,-.2,bl*.6),tilt:cur.tilt,look:[cur.lx*.52,cur.ly*.42,.8],pup:cur.pup,
+    sq:[1+br-b,1-br+b,1],yaw:spr.yaw,pitch:spr.pitch,roll:(still?0:Math.sin(time*.7)*.02)+spr.yaw*.12+spr.roll,touch:[tx,ty,touchK,0],tv:[clamp(ptr.vx*.05,-1.2,1.2),clamp(-ptr.vy*.05,-1.2,1.2)],dens:face?62:46,
+    ...cur.c,sunDir:sun,mask,ex:g.ex,ey:g.ey,er:g.er,el:1,erK:1,lidL:lidR,lidR:lidR,low:lowR,tilt:cur.tilt,look:[cur.lx*.52,cur.ly*.42,.8],pup:cur.pup,
     mouth:face?[0,mask?-.36:-.235,mask?.47:.47,mask?.29:.36]:[0,mask?-.26:-.20,mask?.30:.17,mask?.19:.18],smile:cur.smile,open:cur.open,round:cur.round,wobble:cur.wobble,ny:face?-.055:-.065,nr:face?.072:.066,text:face};
-  if(badal.dead){const z=g.R*(face?3.08:3.82),e=$('#still');e.style.width=z+'px';e.style.transform=`translate(${g.cx-z/2+spr.yaw*g.R*.35}px,${g.cy-z*(face?.545:.515)+spr.pitch*g.R*.25}px) rotate(${st.roll}rad) scale(${st.sq[0]},${st.sq[1]})`;if(face){const m=$('#temp');m.style.top=g.cy+g.R*({rain:.45,storm:.45,snow:.40,smog:.42}[o.kind]||.37)-33*U+'px';m.style.left=spr.yaw*g.R*.5+'px'}else $('#temp').style.top=$('#temp').style.left=''}
+  if(badal.rub)puppet(st,dt,g,o,f,face,happy,bliss,onHim);
+  const soft=badal.dead||(badal.rub&&!badal.cur);if(soft!==S.soft){S.soft=soft;document.documentElement.classList.toggle('nogl',soft)}
+  if(soft){const z=g.R*(face?3.08:3.82),e=$('#still');e.style.width=z+'px';e.style.transform=`translate(${g.cx-z/2+spr.yaw*g.R*.35}px,${g.cy-z*(face?.545:.515)+spr.pitch*g.R*.25}px) rotate(${st.roll}rad) scale(${st.sq[0]},${st.sq[1]})`}
+  if(face&&soft){const m=$('#temp');m.style.top=g.cy+g.R*({rain:.45,storm:.45,snow:.40,smog:.42}[o.kind]||.37)-33*U+'px';m.style.left=spr.yaw*g.R*.5+'px'}else if($('#temp').style.top)$('#temp').style.top=$('#temp').style.left='';
   badal.draw(st);fx(dt,{...g,yaw:spr.yaw,sq:spr.sq});
   if(lineT&&time>lineT){lineT=0;paintLine(baseLine())}
 }
+/* What the phone draws: which pictures, where his eyes and mouth are in them, and how the finger moves his fur. */
+let calm2=0,buzz=0,zs=[],nextZ=0,told=0;const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const EYES=/*EYES*/{face:[.33,.22,.23,0],sky:[.33,.15,.24,0]},NUM={face:{y:-.44,rain:-.42,storm:-.40,snow:-.42,smog:-.45},sky:{y:-.2}};
+const pic1=(l,k,n)=>(l==='face'?'f_':'s_')+(n&&(k==='clear'||k==='cloud')?'night':k);
+function puppet(st,dt,g,o,f,face,happy,bliss,onHim){const care=S.view==='care',late=o.h===S.data.set+1&&!face&&!care,n=isNight(o.h),c=cur.c,lid=(k,nn)=>{const a=face?(nn?NIGHT:KINDS[k]):null;return mixc(a?hex(a.root):[.55,.62,.80],a?hex(a.tip):nn?[.55,.62,.95]:k==='rain'||k==='storm'?[.42,.45,.56]:k==='smog'?[.75,.66,.48]:[.92,.95,1],.80)};
+  const own=n&&(o.kind==='clear'||o.kind==='cloud');st.look0=S.look==='face'?'face':'sky';st.pic=pic1(S.look,o.kind,n);st.dt=dt;st.fix=care&&!S.done?pic1(S.look,'clear'):null;st.snap=S.snap;S.snap=false;
+  need(st.pic);st.fix&&need(st.fix);st.knot=care&&!S.done&&(o.kind==='clear'||o.kind==='cloud')?1:0;
+  const k=badal.rub(dt,BOX[st.look0],tx,ty,ptr.wx||0,ptr.wy||0,onHim,care&&S.done);if(care&&!S.done){S.prog=Math.max(S.prog,Math.min(1,k/.78));$('#fill').style.width=S.prog*100+'%';if(S.prog>=1)brushDone()}
+  st.eyes=EYES[st.look0];const y=NUM[st.look0];st.tbox=[0,y[o.kind]??y.y,face?.46:.2,face?.42:.2];st.tcol=o.kind==='smog'?[.10,.16,.22]:[1,.97,.90];st.lid=lid(o.kind,own);st.lid2=lid('clear');st.iris2=face?hex('#A8480B'):st.iris;
+  st.tint=late?[1,.80,.80]:n&&!own&&!care?[.62,.66,.86]:[1,1,1];st.grin=still?0:clamp(happy*.8+bliss*.35,0,1);st.bliss=bliss;st.touch=[tx,ty,touchK*(onHim?1:.35)];st.wind=clamp(st.wind,0,1)*(still?0:1);
+  if(face&&(o.kind==='heat'&&care&&ptr.on))st.wind=.8}
+/** Falling asleep under your hand: he purrs, dozes, and wakes up a little embarrassed. */
+function nap(rub){if(rub&&calm2>.12&&time>buzz){buzz=time+.14;post({purr:calm2>.7?2:1})}
+  if(calm2>.42&&told<1){told=1;say(['Right there. Don’t stop.','Mmm. A bit to the left.'][Math.random()*2|0],3200)}
+  if(calm2>1&&told<2){told=2;lineT=0;say('Zzz.',6000)}if(told===2&&calm2>.6&&time>nextZ){nextZ=time+.9;zs.push({x:0,y:0,a:0,s:rnd(.8,1.3)})}
+  if(told&&calm2<.08){if(told===2){lineT=0;blink=1;spr.vs-=2.5;say('What? I was awake.',2600)}told=0}}
+let asked={};function need(n){if(!badal.rub||badal.dead||badal.tex[n])return;if(asked[n]&&time-asked[n]<8)return;asked[n]=time||.01;const l=Object.keys(badal.tex);for(const x of l)if(l.length>5&&x!==badal.cur&&x!==badal.old&&x!=='f_clear'&&x!=='s_clear'){for(const t of Object.values(badal.tex[x]))badal.gl.deleteTexture(t);delete badal.tex[x];delete asked[x];break}
+  if(APP)post({fur:n});else window.fur(n,`fur/${n}.webp`,`fur/${n}.map.webp`)}
+window.fur=(n,a,b)=>badal.add(n,a,b).catch(()=>{delete asked[n]});
 /* Speed. A new frame is only drawn once the phone has finished the last one, so a weak phone gets slower, never stuck.
-   It starts light and grows more hair while the phone keeps up. If even the lightest is too much, still pictures take over. */
-const LEVELS=[[.36,9],[.46,13],[.6,18],[.74,24],[.88,30],[1,36],[1,46]];let climb=true,warmup=5,level=2,ceil=6,fence=null,sent=0,waits=0,fast=0,slowSum=0,slowN=0;
-function setLevel(n){level=clamp(n,0,ceil);[q,badal.shells]=LEVELS[level];fit();waits=fast=slowSum=slowN=0}
-function lite(){if(badal.dead)return;badal.dead=true;document.documentElement.classList.add('nogl');keep({level:-1});still0()}
-function still0(){if(!badal||!badal.dead)return;const o=here(),n=isNight(o.h)&&(o.kind==='clear'||o.kind==='cloud');const src=PICS[(S.look==='face'?'f_':'s_')+(n?'night':o.kind)];if($('#still').src!==src)$('#still').src=src}
-function busy(ms){if(!fence)return false;const gl=badal.gl;if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&ms-sent<4000)return true;gl.deleteSync(fence);fence=null;const d=ms-sent;
-  if(warmup>0){warmup--;return false}slowSum+=Math.min(d,1500);slowN++;fast=d<22?fast+1:0;const a=slowSum/slowN;
-  if(level===0&&slowN>=8&&a>130){lite();return true}
-  if(slowN>=(a>90?level?4:12:24)){if(a>30&&level){climb=false;ceil=Math.max(0,level-1);setLevel(level-(a>90?2:1));keepLevel()}else slowSum=slowN=0}
-  if(fast>(climb?14:70)&&level<ceil){setLevel(level+1);keepLevel()}return false}
-const keepLevel=()=>{P.level=level;APP&&post({prefs:P})};
+   When frames are late he is drawn with fewer pixels. */
+const LEVELS=[.40,.55,.70,.85,1];let warmup=5,level=4,fence=null,sent=0,slowSum=0,slowN=0,lastMs=0;
+function setLevel(n){level=clamp(n,0,4);q=LEVELS[level];fit();slowSum=slowN=0}
+function still0(){if(!badal)return;const o=here(),src=PICS[pic1(S.look,o.kind,isNight(o.h))];if($('#still').src!==src)$('#still').src=src}
+function busy(ms){const gl=badal.gl;if(!fence)return false;if(gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED&&ms-sent<4000)return true;gl.deleteSync(fence);fence=null;const d=ms-sent;
+  if(warmup>0){warmup--;return false}slowSum+=Math.min(d,800);slowN++;const a=slowSum/slowN;if(slowN>=(a>90?6:40)){if(a>36&&level)setLevel(level-(a>90?2:1));else slowSum=slowN=0}return false}
 let odd=0;function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;
-  if(APP&&time-ptr.t>4&&(odd^=1))return; // half the frames when nobody is touching him, to save battery
-  if(!badal.dead){if(busy(ms))return;frame(ms/1000);if(badal.dead)return;const gl=badal.gl;fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();sent=ms}else frame(ms/1000)}
+  if(APP&&time-ptr.t>4&&calm2<=0&&(odd^=1))return; // half the frames when nobody is touching him, to save battery
+  if(badal.dead)return frame(ms/1000);if(busy(ms))return;frame(ms/1000);const gl=badal.gl;if(gl.fenceSync){fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();sent=ms}}
 
 /* ---------- hands ---------- */
 function poke(x,y){const g=geo(),px=(x-g.cx)/g.R-spr.yaw*.9,py=-(y-g.cy)/g.R,o=now(),e=Math.hypot(Math.abs(px)-g.ex*1.1,py-g.ey*1.05)<g.er*1.15;spr.vs-=4.5;
   if(Math.hypot(px,py)>1.35)return;if(S.wait){post({retry:1});return}snd.boop();
   if(e){blink=1;say(['Ow. That’s my eye.','I need that one.'][Math.random()*2|0])}
   else if(Math.hypot(px,py+.06)<.13){joy=1;say(o.aqi==null?'I can’t smell the air here.':o.aqi>150?`Air is ${o.aqi}. Wear a mask.`:o.aqi>100?`Air is ${o.aqi}. So-so to breathe.`:`Air is ${o.aqi}. Take a deep one.`)}
-  else if(py>.62){joy=.6;say(o.wind>30?`Wind ${o.wind}. Hold on to your hat.`:`Wind ${o.wind}. Hair stays put.`)}
+  else if(py>.34){calm2=Math.min(1.1,calm2+.24);joy=.35;spr.vs-=4;if(++pats%4===2)say(['Hehe. Pat pat.','More of that.','I like you.'][Math.random()*3|0],2600);else snd.syll&&snd.c&&snd.syll(snd.c.currentTime,300,.12,.3)}
+  else if(py>9){joy=.6;say(o.wind>30?`Wind ${o.wind}. Hold on to your hat.`:`Wind ${o.wind}. Hair stays put.`)}
   else if(py<-.1&&Math.abs(px)<.5){joy=.8;say(o.feels===o.t?'It feels just like it says.':`It feels like ${deg(o.feels)}, really.`)}
   else{joy=1;snd.giggle();lineT=0;say(['Hehe. Again.','That tickles.','Yes, I’m real fluff.'][Math.random()*3|0])}post({tick:2})}
 function bind(){const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r=$('#screen').getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
-  const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(S.view==='care')brushAt(x,y);if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(S.view==='care'&&!S.done){S.prog=Math.min(1,S.prog+d/U/3600);$('#fill').style.width=S.prog*100+'%';if(S.prog>=1)brushDone()}if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(pet>.9&&mv>500&&time>lineT&&!S.view){say('Mmm. Don’t stop.')}}}
+  const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(S.view==='care')brushAt(x,y);if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(false){say('Mmm. Don’t stop.')}}}
     ptr.x=x;ptr.y=y;ptr.t=time;ptr.over=true;if(dragI!==undefined)setHour(dragI+(x-sx)/(W/17),true)};
   el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const[x,y]=loc(e);sx=x;sy=y;mv=0;t0=time;ptr.on=true;ptr.x=x;ptr.y=y;ptr.t=time;ptr.vx=ptr.vy=0;snd.wake();const g=geo();if(S.view==='care')brushAt(x,y);dragI=!S.view&&S.look==='sky'&&y<g.cy-g.R*.95?S.i:undefined});
   el.addEventListener('pointermove',move);const up=()=>{if(ptr.on&&mv<9&&dragI===undefined&&time-t0<.6&&!S.view)poke(ptr.x,ptr.y);ptr.on=false;dragI=undefined};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',()=>ptr.over=false);
@@ -193,21 +217,20 @@ function bind(){const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r
 window.setWeather=d=>{S.wait='';S.real=d;if(S.live)setData(d,'live')};
 window.setWait=(m,city)=>{S.wait=m;if(city)S.data.city=city;lineT=0;ui();};
 window.setHits=(a,q)=>{if(q===$('#q').value.trim())hits(a)};window.setNote=t=>{$('#note').textContent=t;$('#wnote').textContent=t};window.setRemind=(v,t)=>{keep({remind:v});$('#rnote').textContent=t||'';sync()};
-window.setPrefs=p=>{Object.assign(P,p||{});if(P.level===-1)lite();else if(P.level>=0&&!badal.dead)setLevel(Math.min(P.level,3));snd.mute(P.mute);sync();setLook(P.look)};window.back=()=>go('');window.setVersion=v=>$('#ver').textContent=v;window.openView=v=>go(v);
-window.demo=(l,k,v)=>{setLook(l);if(v)setTimeout(()=>go(v),900);if(k){S.live=false;S.wait='';setData(sample(k),k)}};
+window.setPrefs=p=>{Object.assign(P,p||{});snd.mute(P.mute);sync();setLook(P.look)};window.back=()=>go('');window.setVersion=v=>$('#ver').textContent=v;window.openView=v=>go(v);
+window.demo=(l,k,v)=>{S.snap=true;setLook(l);if(v)setTimeout(()=>go(v),900);if(k){S.live=false;S.wait='';setData(sample(k),k)}};
 async function start(){if(APP){document.documentElement.classList.add('app');$('#play').append($('#kinds'));S.live=true;S.wait='Looking outside.'}else{$('[data-kind=live]').remove();try{Object.assign(P,JSON.parse(localStorage.getItem('badal')||'{}'))}catch{}S.look=P.look;snd.mute(P.mute)}
   try{await document.fonts.load('80px "Bagel Fat One"','0123°')}catch{}
-  try{badal=new Badal($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
-  if(badal.dead)document.documentElement.classList.add('nogl');
-  if(!badal.dead){setLevel(APP?0:4);const g=badal.gl,x=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(APP&&!window.__manual&&/swiftshader|llvmpipe|software|translator/i.test(n)){badal.dead=true;document.documentElement.classList.add('nogl')}}badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
+  try{badal=new(window.__studio?Badal:Puppet)($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
+  if(badal.dead)document.documentElement.classList.add('nogl');else setLevel(4);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
   post({ready:1});if(!window.__manual)requestAnimationFrame(loop)}
 
 /* ---------- the other screens ---------- */
 const CITY=['Peshawar','Lahore','Karachi','Islamabad','Quetta','Multan','Abbottabad','Skardu'].map(name=>({name}));
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const pic=(k,l=S.look)=>{const i=el('img');i.alt='';i.src=PICS[(l==='face'?'f_':'s_')+k];i.draggable=false;return i};
-function go(v){if(S.view==='care'&&v!=='care'){S.done='';S.prog=0}S.view=v;S.done='';lineT=0;document.querySelectorAll('.view').forEach(e=>{const o=e.id==='v-'+v;e.classList.toggle('open',o);e.inert=!o});post({open:!!v});
-  if(v==='week'){S.day=0;week()}if(v==='today')today();if(v==='care'){S.prog=0;$('#fill').style.width=0;$('#brushy').dataset.tool=CARE[hurt()].t;careNote();ptr.t=-9;brushAt(W*.5,H*.36)}
+function go(v){if(S.view==='care'&&v!=='care'){S.done='';S.prog=0}calm2=told=0;zs=[];S.view=v;S.done='';lineT=0;document.querySelectorAll('.view').forEach(e=>{const o=e.id==='v-'+v;e.classList.toggle('open',o);e.inert=!o});post({open:!!v});
+  if(v==='week'){S.day=0;week()}if(v==='today')today();if(v==='care'){S.prog=0;badal.clearCare&&badal.clearCare();$('#fill').style.width=0;$('#brushy').dataset.tool=CARE[hurt()].t;careNote();ptr.t=-9;brushAt(W*.5,H*.36)}
   ui();const f=v&&$('#v-'+v);if(f){f.tabIndex=-1;f.style.outline='none';f.scrollTop=0;f.focus({preventScroll:true})}}
 function brushAt(x,y){const w=S.done?0:ptr.on?Math.sin(time*22)*(CARE[hurt()].t==='fan'?22:3):0;$('#brushy').style.transform=`translate(${x}px,${y}px) rotate(${clamp((x/W-.5)*26,-16,16)+w}deg)`}
 function tomorrow(){const d=S.data.days[1];return`Tomorrow ${deg(d.hi)}. ${wear(d.kind,d.kind==='heat'?40:d.hi-1)}`}

@@ -27,6 +27,7 @@ P
   done; shot missing; echo "::warning::Could not find '$1'"; miss=1; return 1; }
 miss=0; S=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${S%x*}; H=${S#*x}
 adb shell input swipe $((W*10/100)) $((H*77/100)) $((W*60/100)) $((H*77/100)) 900; sleep 4; alive comb; shot 2-comb
+for i in 1 2 3 4 5 6; do adb shell input swipe $((W*28/100)) $((H*31/100)) $((W*72/100)) $((H*33/100)) 700; adb shell input swipe $((W*72/100)) $((H*33/100)) $((W*28/100)) $((H*31/100)) 700; done; shot 2b-asleep; alive petting; sleep 6
 tap "Today"; shot 3-today; adb shell input keyevent KEYCODE_BACK; sleep 3; alive back
 tap "7 days"; shot 4-week; adb shell input keyevent KEYCODE_BACK; sleep 3
 tap "Care"; for i in $(seq 1 14); do adb shell input swipe $((W*15/100)) $((H*(35+i)/100)) $((W*85/100)) $((H*(35+i)/100)) 250; done; sleep 4; shot 5-care; alive care; adb shell input keyevent KEYCODE_BACK; sleep 3

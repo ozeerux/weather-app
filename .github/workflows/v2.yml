@@ -28,7 +28,7 @@ jobs:
           R=$(node scripts/runtime.mjs); echo "runtime=$R" >> "$GITHUB_OUTPUT"
           if gh release list --limit 50 --json tagName --jq '.[].tagName' | grep '^v2' | xargs -r -I{} gh release view {} --json body --jq .body | grep -q "runtime $R"; then echo "apk=false" >> "$GITHUB_OUTPUT"; else echo "apk=true" >> "$GITHUB_OUTPUT"; fi
   design:
-    needs: check
+    needs: [check, smoke]
     if: needs.check.outputs.apk == 'false'
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -58,9 +58,8 @@ jobs:
       - run: cp android/app/build/outputs/apk/release/app-release.apk badal-v2.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: badal-v2.apk, if-no-files-found: error }
-  smoke:
+  smoke: # every version is used on a virtual phone first, also when no new APK is needed
     needs: check
-    if: needs.check.outputs.apk == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

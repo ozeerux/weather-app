@@ -5,8 +5,8 @@ import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { G, Lang, weekday } from './copy';
 import { addDays, Game, liveStreak, nextPeak, pack, PEAKS, START, TOP } from './game';
-import { Kid } from './Kid';
-import { FACE, MOODS } from './kidImages';
+import { BigFace, Kid, KidHandle } from './Kid';
+import { FACE, MOODS, RATIO } from './kidImages';
 import { paletteAt } from './palette';
 import { Scene } from './Scene';
 import { T } from './Sheets';
@@ -27,23 +27,28 @@ function Packing({ onClose, tomorrow, game, today, lang, f, still, onGame, onRem
   const { width: W, height: H } = useWindowDimensions(), inset = useSafeAreaInsets();
   const already = game.last === today;
   const [i, setI] = useState(() => Math.max(0, MOODS.indexOf(already && game.open ? game.open.pick : 'pleasant')));
-  const [won, setWon] = useState<{ gain: number; spareWon: boolean; spareUsed: number } | null>(null), [poke, setPoke] = useState(0);
+  const [won, setWon] = useState<{ gain: number; spareWon: boolean; spareUsed: number } | null>(null), him = React.useRef<KidHandle>(null), box = React.useRef({ x: 0, y: 0 });
   const pick = MOODS[i];
   const turn = (d: number) => { setI(n => (n + d + MOODS.length) % MOODS.length); Haptics.selectionAsync().catch(() => {}); };
   const pan = React.useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
-    onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 30) turn(g.dx < 0 ? 1 : -1); else setPoke(n => n + 1); },
+    onPanResponderGrant: e => him.current?.look({ x: e.nativeEvent.locationX - box.current.x, y: e.nativeEvent.locationY - box.current.y }),
+    onPanResponderMove: (_, g) => him.current?.look({ x: g.moveX - box.current.x, y: g.moveY - box.current.y }),
+    onPanResponderRelease: (_, g) => { him.current?.look(null); if (Math.abs(g.dx) > 30) turn(g.dx < 0 ? 1 : -1); else him.current?.touch(g.x0 - box.current.x, g.y0 - box.current.y); },
+    onPanResponderTerminate: () => him.current?.look(null),
   }), []);
   // The backdrop shows a plain noon sky, so it gives nothing away about tomorrow.
   const sky: Day = { date: today, max: 0, min: 0, code: 0, sunrise: 6, sunset: 18, hours: [] };
   const pal = React.useMemo(() => paletteAt(pick, sky, 19.5), [pick]);
   const small = H < 700, foot = (small ? 258 : 270) + Math.max(inset.bottom, 12), ground = H - foot, kid = Math.min(ground - inset.top - (small ? 112 : 150), 430, W);
+  box.current = won ? { x: W / 2 - 310, y: 0 } : { x: (W - kid * RATIO) / 2, y: ground - kid + 6 };
+  React.useEffect(() => { if (!won) return; const a = setTimeout(() => him.current?.cheer(), 350), b = setInterval(() => him.current?.cheer(), 5200); return () => { clearTimeout(a); clearInterval(b); }; }, [won]);
   const wet = tomorrow ? Math.max(...tomorrow.hours.slice(7, 22).map(h => h.prob)) : 0, gust = tomorrow ? Math.max(...tomorrow.hours.slice(7, 22).map(h => h.gust)) : 0;
   const airs = tomorrow ? tomorrow.hours.slice(7, 22).map(h => h.aqi).filter((x): x is number => x != null) : [];
   const clues: [string, string][] = tomorrow ? [[G.high[lang], deg(tomorrow.max, f)], [G.low[lang], deg(tomorrow.min, f)], [G.rain[lang], Math.round(wet) + '%'], [G.wind[lang], String(Math.round(gust))], [G.air[lang], airs.length ? String(Math.round(Math.max(...airs))) : '–']] : [];
   const go = () => {
     const r = pack(game, today, pick);
-    onGame(r.game); setWon(r); setPoke(n => n + 1);
+    onGame(r.game); setWon(r);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
   };
   return (
@@ -51,10 +56,11 @@ function Packing({ onClose, tomorrow, game, today, lang, f, still, onGame, onRem
       <View {...pan.panHandlers} style={{ height: ground + 26, overflow: 'hidden' }} accessible accessibilityRole="adjustable" accessibilityLabel={G.title[lang]} accessibilityValue={{ text: G.kit[pick][lang] }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]} onAccessibilityAction={e => turn(e.nativeEvent.actionName === 'increment' ? 1 : -1)}>
         <Scene mood={pick} day={sky} t={19.5} pal={pal} snowing={false} cloudy={false} w={W} h={ground + 26} ground={ground + 4} />
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: ground - kid + 6, alignItems: 'center' }}><Kid mood={pick} size={kid} poke={poke} still={still} /></View>
+        {won ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' }}><BigFace ref={him} mood={pick} width={Math.min(W, 460)} height={ground + 26} still={still} /></View>
+          : <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: ground - kid + 6, alignItems: 'center' }}><Kid ref={him} mood={pick} size={kid} still={still} /></View>}
       </View>
       <View style={[s.top, { top: inset.top + 10 }]} pointerEvents="box-none">
-        <T lang={lang} size={26} bold color="#fff" style={[{ textAlign: 'center' }, lang === 'en' && { fontFamily: font.head }]}>{won ? G.done[lang] : G.title[lang]}</T>
+        <T lang={lang} size={26} bold color="#fff" style={[{ textAlign: 'center' }, lang === 'en' && { fontFamily: font.head }, !!won && { textShadowColor: '#000000a0', textShadowRadius: 12 }]}>{won ? G.done[lang] : G.title[lang]}</T>
         {!won && <T lang={lang} size={15} color="#fff" style={{ textAlign: 'center' }}>{G.swipe[lang]}</T>}
       </View>
       {!won && [-1, 1].map(d => <Pressable key={d} onPress={() => turn(d)} accessibilityRole="button" accessibilityLabel={d < 0 ? 'Previous outfit' : 'Next outfit'} style={[s.arrow, { top: ground - kid * 0.45, [d < 0 ? 'left' : 'right']: 12 }]}><View style={[s.chev, { transform: [{ rotate: d < 0 ? '135deg' : '-45deg' }], marginLeft: d < 0 ? 5 : -5 }]} /></Pressable>)}
@@ -82,18 +88,24 @@ const MH = 760, yOf = (m: number) => MH - 60 - ((m - START) / (TOP - START)) * (
 // The trail zigzags up the mountain and narrows towards the top.
 const xOf = (m: number, w: number) => { const k = (m - START) / (TOP - START); return w / 2 + Math.sin(k * Math.PI * 5 + 0.6) * (w * 0.3) * (1 - k * 0.85) * (1 - Math.exp(-(1 - k) * 9)); };
 
-type ClimbProps = { open: boolean; onClose: () => void; game: Game; today: string; mood: Mood; lang: Lang; packed: boolean; onPack: () => void; onRemind: (r: Game['remind']) => Promise<boolean>; editing: boolean };
+type ClimbProps = { open: boolean; onClose: () => void; game: Game; today: string; still: boolean; mood: Mood; lang: Lang; packed: boolean; onPack: () => void; onRemind: (r: Game['remind']) => Promise<boolean>; editing: boolean };
 export function ClimbScreen({ open, ...p }: ClimbProps) {
   return <Modal visible={open} animationType="slide" onRequestClose={p.onClose} statusBarTranslucent navigationBarTranslucent>{open && <Climb {...p} />}</Modal>;
 }
-function Climb({ onClose, game, today, mood, lang, packed, onPack, onRemind, editing }: Omit<ClimbProps, 'open'>) {
+function Climb({ onClose, game, today, still, mood, lang, packed, onPack, onRemind, editing }: Omit<ClimbProps, 'open'>) {
   const { width } = useWindowDimensions(), W = Math.min(width, 520), inset = useSafeAreaInsets(), streak = liveStreak(game, today), next = nextPeak(game.height);
   const trail = (to: number) => { let d = ''; for (let m = START; m < to; m += 60) d += `${d ? 'L' : 'M'}${xOf(m, W).toFixed(1)} ${yOf(m).toFixed(1)}`; return d + `L${xOf(to, W).toFixed(1)} ${yOf(to).toFixed(1)}`; };
   const row = lang === 'ur' ? 'row-reverse' as const : 'row' as const;
+  const face = React.useRef<KidHandle>(null), FH = 236;
+  // He watches the finger, and looks down the mountain while it scrolls. Until his bag is packed he is bored.
+  const watch = (x: number, y: number) => face.current?.look({ x: x + 368 * (W / 460) - W / 2, y: y - inset.top - 64 + 415 * (W / 460) - FH * 0.56 });
   const hx = xOf(game.height, W), hy = yOf(game.height);
   return (
-    <View style={{ flex: 1, backgroundColor: '#17305c' }}>
-      <ScrollView contentContainerStyle={{ paddingTop: inset.top + 64, paddingBottom: inset.bottom + 24, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: '#f2b632' }}>
+      <ScrollView onTouchStart={e => watch(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchMove={e => watch(e.nativeEvent.pageX, e.nativeEvent.pageY)} onTouchEnd={() => face.current?.look(null)} onScrollEndDrag={() => face.current?.look(null)}
+        contentContainerStyle={{ paddingTop: inset.top + 60, alignItems: 'center' }}>
+        <BigFace ref={face} mood={mood} width={W} height={FH} still={still} bored={!packed} />
+        <View style={{ width: '100%', alignItems: 'center', backgroundColor: '#17305c', borderTopLeftRadius: 32, borderTopRightRadius: 32, marginTop: -30, paddingTop: 14, paddingBottom: inset.bottom + 24 }}>
         <View style={{ width: W, paddingHorizontal: 20, gap: 14 }}>
           <View style={{ flexDirection: row, alignItems: 'center', gap: 12 }}><Chai size={54} /><Text style={[s.big, { fontSize: 62, lineHeight: 70 }]}>{streak}</Text><T lang={lang} size={20} bold color="#fff">{G.nights[lang]}</T></View>
           <View style={s.week}>{Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map(d => <View key={d} style={{ alignItems: 'center', gap: 2 }}><Chai size={30} full={game.days.includes(d)} /><T lang={lang} size={13} color={d === today ? '#fff' : '#ffffffa8'} bold={d === today}>{weekday(d, lang)}</T></View>)}</View>
@@ -119,6 +131,7 @@ function Climb({ onClose, game, today, mood, lang, packed, onPack, onRemind, edi
         <View style={{ width: W, paddingHorizontal: 20, gap: 8 }}>
           <T lang={lang} size={20} bold color="#fff">{next ? G.toGo(next.m - game.height, next, lang) : G.top[lang]}</T>
           <T lang={lang} size={15} color="#ffffffd0">{G.how[lang]}</T>
+        </View>
         </View>
       </ScrollView>
       <View style={[s.bar, { paddingTop: inset.top + 8 }]}>

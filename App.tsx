@@ -13,10 +13,10 @@ import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
 import { NotoNastaliqUrdu_600SemiBold } from '@expo-google-fonts/noto-nastaliq-urdu/600SemiBold';
 import { Chai, ClimbScreen, Peak, PackScreen } from './src/Climb';
 import { G, Lang, lineFor, outlookText, sky, UI, weekday } from './src/copy';
-import { addDays, Game, gameDay, liveStreak, NEW_GAME, Result, settle } from './src/game';
+import { addDays, Game, gameDay, liveStreak, NEW_GAME, Result, settle, SPOTS, tickle } from './src/game';
 import { Glass } from './src/Glass';
-import { Kid } from './src/Kid';
-import { FACE } from './src/kidImages';
+import { Kid, KidHandle } from './src/Kid';
+import { FACE, RATIO } from './src/kidImages';
 import { mix, paletteAt } from './src/palette';
 import { allowReminders, onReminderTap, planReminders } from './src/remind';
 import { native, Scene, Weather } from './src/Scene';
@@ -46,9 +46,9 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
   const [data, setData] = useState<Forecast | null>(null), [state, setState] = useState<'loading' | 'ok' | 'stale' | 'fail'>('loading');
   const [clock, setClock] = useState(Date.now());
   const [sel, setSel] = useState<{ day: number; t: number } | null>(null); // null means "now"
-  const [line, setLine] = useState(0), [poke, setPoke] = useState(0), [wiped, setWiped] = useState(false);
+  const [line, setLine] = useState(0), [quip, setQuip] = useState<{ text: string; found: number } | null>(null), [wiped, setWiped] = useState(false);
   const [sheet, setSheet] = useState<'places' | 'details' | 'pack' | 'climb' | 'remind' | null>(first ? 'places' : null), [still, setStill] = useState(false);
-  const lean = useRef(new Animated.Value(0)).current, flash = useRef(new Animated.Value(0)).current, lastHour = useRef(-1), run = useRef(0);
+  const him = useRef<KidHandle>(null), lean = useRef(new Animated.Value(0)).current, flash = useRef(new Animated.Value(0)).current, lastHour = useRef(-1), run = useRef(0);
 
   const refresh = useCallback(async (p: Place, fresh: boolean) => {
     const id = ++run.current;
@@ -95,7 +95,7 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
     if (!nowDay) return;
     const r = settle(game, nowDay.date, nowDay);
     if (r.game !== game) setGame(r.game);
-    if (r.result) { setResult(r.result); if (r.result.hit) setPoke(n => n + 1); }
+    if (r.result) { setResult(r.result); if (r.result.hit) him.current?.cheer(); }
   }, [nowDay, game]);
   useEffect(() => { planReminders(game, data, lang); }, [game.remind?.h, game.remind?.m, game.last, game.streak, data, lang]);
   useEffect(() => { if (data) refreshWidget(prefs, data); }, [data, place, lang, f]);
@@ -106,11 +106,23 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
     const c = current.current; if (!c) return;
     setSel({ day: c.day, t: nt });
     Animated.spring(lean, { toValue: Math.max(-1, Math.min(1, vx * 0.9)), friction: 6, useNativeDriver: native }).start();
+    him.current?.walk(vx); setQuip(null);
     if (Math.floor(nt) !== lastHour.current) { lastHour.current = Math.floor(nt); Haptics.selectionAsync().catch(() => {}); }
   }, [lean]);
-  const dragEnd = useCallback(() => { Animated.spring(lean, { toValue: 0, friction: 3.5, useNativeDriver: native }).start(); }, [lean]);
-  const tap = useCallback(() => { setLine(n => n + 1); setPoke(n => n + 1); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }, []);
-  const onWiped = useCallback(() => { setWiped(true); setPoke(n => n + 1); }, []);
+  const dragEnd = useCallback(() => { him.current?.stop(); Animated.spring(lean, { toValue: 0, friction: 3.5, useNativeDriver: native }).start(); }, [lean]);
+  const tap = useCallback(() => { setQuip(null); setLine(n => n + 1); him.current?.talk(); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); }, []);
+  const onWiped = useCallback(() => { setWiped(true); him.current?.cheer(); }, []);
+  // Where he stands, so a finger on the glass can be turned into a place on him.
+  const box = useRef({ x: 0, y: 0 }), onFinger = useCallback((p: { x: number; y: number } | null) => him.current?.look(p && { x: p.x - box.current.x, y: p.y - box.current.y }), []);
+  const touch = (x: number, y: number) => {
+    const spot = him.current?.touch(x - box.current.x, y - box.current.y);
+    if (!spot) { tap(); return; }
+    const r = tickle(game, gday, spot);
+    if (r.game !== game) setGame(r.game);
+    setQuip({ text: (r.gain ? G.tickleAll : G.tickle[spot])[lang], found: r.found });
+    if (r.gain) { him.current?.cheer(); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}); } else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  };
+  useEffect(() => { if (!quip) return; const timer = setTimeout(() => setQuip(null), 4500); return () => clearTimeout(timer); }, [quip]);
 
   const locate = async () => {
     try {
@@ -133,7 +145,7 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
 
   if (!data || !day || !hour || !pal || !at) return (
     <View style={[st.fill, st.center, { backgroundColor: '#2583cc', gap: 18, padding: 28 }]}>
-      <Kid mood={state === 'fail' ? 'storm' : 'pleasant'} size={Math.min(330, H * 0.4)} poke={0} lean={lean} still={still} />
+      <Kid mood={state === 'fail' ? 'storm' : 'pleasant'} size={Math.min(330, H * 0.4)} still={still} only />
       <T lang={lang} size={19} bold color="#fff" style={{ textAlign: 'center' }}>{state === 'fail' ? UI.fail[lang] : UI.loading[lang]}</T>
       {state === 'fail' && <Pressable style={st.white} accessibilityRole="button" onPress={() => refresh(place, true)}><T lang={lang} bold>{UI.retry[lang]}</T></Pressable>}
       {state === 'fail' && <Pressable style={{ padding: 12 }} accessibilityRole="button" onPress={() => setSheet('places')}><T lang={cityLang} bold color="#fff">{cityName}</T></Pressable>}
@@ -142,8 +154,9 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
 
   // Everything is one screen: panel at the bottom, he stands on top of it, the number fills what is left.
   const small = H < 700, panel = (small ? 268 : 304) + Math.max(inset.bottom, 10), feet = H - panel;
-  const head = inset.top + 10, numTop = head + (lang === 'ur' ? 88 : 72), room = feet - numTop;
-  const num = Math.min(W * 0.5, 220, room * 0.52), kid = Math.min(W * 0.98, 400, room * 0.8);
+  const head = inset.top + 10, numTop = head + (lang === 'ur' ? 88 : 72), up = small ? 34 : 48, room = feet - up - numTop; // `up` lifts his feet clear of the speech bubble
+  const num = Math.min(W * 0.5, 220, room * 0.52), kid = Math.min(W * 0.98, 400, room * 0.82);
+  box.current = { x: (W - kid * RATIO) / 2, y: feet - up - kid + 6 };
   const askPack = !sel && !packed && !result && line === 0 && (here.getHours() >= 18 || here.getHours() < 4);
   const talk = result ? G.result(result.hit, result.pick, result.real, result.gain, lang) : askPack ? G.ask[lang] : null;
   const isNow = !sel, night = isNight(day, t), snowing = isSnow(hour);
@@ -155,12 +168,12 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
   return (
     <View style={[st.fill, { backgroundColor: pal.panel }]}>
       <View style={{ height: feet + 24, overflow: 'hidden' }}>
-        <Scene mood={mood} day={day} t={step} pal={pal} snowing={snowing} cloudy={hour.code >= 3} w={W} h={feet + 24} ground={feet + 6} />
+        <Scene mood={mood} day={day} t={step} pal={pal} snowing={snowing} cloudy={hour.code >= 3} w={W} h={feet + 24} ground={feet + 6 - up} />
         <Text allowFontScaling={false} numberOfLines={1} style={[st.temp, { top: numTop - num * 0.2, fontSize: num, lineHeight: num * 1.3, paddingLeft: num * 0.2 }]}>{label}</Text>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#e9ecff', opacity: flash }]} />
-        <View pointerEvents="none" style={{ position: 'absolute', top: feet - kid + 6, left: 0, right: 0, alignItems: 'center' }}><Kid mood={mood} size={kid} poke={poke} lean={lean} still={still} /></View>
+        <View pointerEvents="none" style={{ position: 'absolute', top: feet - up - kid + 6, left: 0, right: 0, alignItems: 'center' }}><Kid ref={him} mood={mood} size={kid} lean={lean} still={still} /></View>
         <Weather kind={mood === 'rain' || mood === 'storm' ? mood : snowing ? 'snow' : null} w={W} h={feet + 24} still={still} />
-        <Glass on={fog} w={W} h={feet + 24} tint={mix(pal.bottom, pal.light > 0.5 ? '#ffffff' : pal.far, 0.35)} hole={{ y: numTop + num * 0.42, r: num * 0.55 }} onTap={tap} onWiped={onWiped} />
+        <Glass on={fog} w={W} h={feet + 24} tint={mix(pal.bottom, pal.light > 0.5 ? '#ffffff' : pal.far, 0.35)} hole={{ y: numTop + num * 0.42, r: num * 0.55 }} onTap={touch} onFinger={onFinger} onWiped={onWiped} />
         {fog && !wiped && <View pointerEvents="none" style={[st.hint, { top: feet - kid * 0.3 }]}><T lang={lang} bold color="#fff">{UI.wipe[lang]}</T></View>}
       </View>
 
@@ -175,9 +188,10 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
         {i ? <Peak size={20} /> : <Chai size={20} />}<Text style={st.pillT}>{i ? game.height.toLocaleString('en') : liveStreak(game, gday)}</Text></Pressable>)}
 
       <View style={{ flex: 1, marginTop: -44, paddingBottom: Math.max(inset.bottom, 10), justifyContent: 'space-between' }}>
-        <Pressable onPress={() => { if (result) setResult(null); else if (askPack) setSheet('pack'); else tap(); }} style={[st.bubble, !!talk && { backgroundColor: '#ffe39b' }]} accessibilityLiveRegion="polite">
+        <Pressable onPress={() => { if (quip) setQuip(null); else if (result) setResult(null); else if (askPack) setSheet('pack'); else tap(); }} style={[st.bubble, !!talk && { backgroundColor: '#ffe39b' }]} accessibilityLiveRegion="polite">
           <View style={[st.tail, !!talk && { backgroundColor: '#ffe39b' }]} />
-          <Text style={[{ color: '#17222e', textAlign: 'center' }, lang === 'ur' ? urdu(14) : { fontFamily: font.strong, fontSize: 16.5, lineHeight: 22 }]}>{talk ?? lineFor(mood, hour, night, line, lang)}</Text>
+          <Text style={[{ color: '#17222e', textAlign: 'center' }, lang === 'ur' ? urdu(14) : { fontFamily: font.strong, fontSize: 16.5, lineHeight: 22 }]}>{quip?.text ?? talk ?? lineFor(mood, hour, night, line, lang)}</Text>
+          {quip && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 6 }} accessibilityLabel={`${quip.found} of 5 spots found today`}>{SPOTS.map((k, i) => <View key={k} style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: i < quip.found ? '#b3293a' : '#d9dfe4' }} />)}</View>}
         </Pressable>
         <View style={{ marginTop: small ? 4 : 12 }}><Timeline day={day} t={t} mood={mood} w={W} lang={lang} isNow={isNow} onDrag={drag} onEnd={dragEnd} /></View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
@@ -197,7 +211,7 @@ function Home({ prefs, game, setGame, first, setPrefs }: { prefs: Prefs; game: G
       <Sheet open={sheet === 'details'} onClose={() => setSheet(null)}><Details day={day} t={t} lang={lang} f={f} /></Sheet>
       <UpdateModal lang={lang} quiet={!!sheet} />
       <PackScreen open={sheet === 'pack'} onClose={() => setSheet(null)} tomorrow={data.days.find(d => d.date === addDays(gday, 1)) ?? null} game={game} today={gday} lang={lang} f={f} still={still} onGame={setGame} onRemind={() => setSheet('remind')} />
-      <ClimbScreen open={sheet === 'climb' || sheet === 'remind'} editing={sheet === 'remind'} onClose={() => setSheet(null)} game={game} today={gday} mood={packed && game.open ? game.open.pick : mood} lang={lang} packed={packed} onPack={() => setSheet('pack')} onRemind={setRemind} />
+      <ClimbScreen open={sheet === 'climb' || sheet === 'remind'} editing={sheet === 'remind'} onClose={() => setSheet(null)} game={game} today={gday} still={still} mood={packed && game.open ? game.open.pick : 'pleasant'} lang={lang} packed={packed} onPack={() => setSheet('pack')} onRemind={setRemind} />
     </View>
   );
 }

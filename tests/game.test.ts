@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dayMood, gameDay, isHit, liveStreak, NEW_GAME, pack, ringTimes, settle, START, TOP, addDays, type Game } from '../src/game.ts';
+import { dayMood, gameDay, isHit, liveStreak, NEW_GAME, pack, ringTimes, settle, START, TOP, addDays, tickle, SPOTS, type Game } from '../src/game.ts';
 import { newer } from '../src/update.ts';
 import type { Day, Hour } from '../src/weather.ts';
 
@@ -30,6 +30,11 @@ test('a missed night restarts the streak but keeps the height', () => {
 test('seven nights earn a spare chai, which covers one miss', () => {
   const g = run(NEW_GAME, '2026-12-01', 7); assert.equal(g.spare, 1); assert.equal(liveStreak(g, '2026-12-09'), 7);
   const r = pack(g, '2026-12-09', 'rain'); assert.equal(r.game.streak, 8); assert.equal(r.game.spare, 0); assert.equal(r.spareUsed, 1);
+});
+test('five ticklish spots pay once a day', () => {
+  let g = NEW_GAME as Game, gain = 0;
+  for (const s of [...SPOTS, ...SPOTS]) { const r = tickle(g, '2026-12-28', s); g = r.game; gain += r.gain; }
+  assert.equal(gain, 50); assert.equal(g.height, START + 50); assert.equal(tickle(g, '2026-12-29', 'nose').found, 1);
 });
 test('he stops at the top of K2', () => { assert.equal(run(NEW_GAME, '2026-01-01', 90).height, TOP); });
 test('the bag is checked once, on its day', () => {

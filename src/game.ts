@@ -8,7 +8,10 @@ export type Game = {
   open: { target: string; pick: Mood } | null;     // a packed bag whose day has not been checked yet
   days: string[];                                  // recent packed days, for the week dots
   remind: { h: number; m: number } | null;
+  play?: { day: string; found: Spot[] };           // ticklish spots found today
 };
+export type Spot = 'horns' | 'ears' | 'nose' | 'belly' | 'feet';
+export const SPOTS: Spot[] = ['horns', 'ears', 'nose', 'belly', 'feet'], PLAY = 50;
 export const START = 331; // Peshawar, in metres
 export const NEW_GAME: Game = { streak: 0, best: 0, spare: 0, height: START, last: null, open: null, days: [], remind: null };
 export const TOP = 8611, HIT = 80, MAX_SPARE = 2;
@@ -66,6 +69,13 @@ export function settle(g: Game, today: string, day: Day | undefined): { game: Ga
   if (g.open.target !== today || !day || day.date !== today) return { game: between(g.open.target, today) > 0 ? { ...g, open: null } : g, result: null };
   const hit = isHit(day, g.open.pick), height = Math.min(TOP, g.height + (hit ? HIT : 0));
   return { game: { ...g, open: null, height }, result: { hit, pick: g.open.pick, real: dayMood(day), gain: height - g.height } };
+}
+/** He has five ticklish spots. Finding all of them in one day lifts him a little. */
+export function tickle(g: Game, today: string, spot: Spot): { game: Game; found: number; gain: number } {
+  const found = g.play?.day === today ? g.play.found : [];
+  if (found.includes(spot)) return { game: g, found: found.length, gain: 0 };
+  const all = [...found, spot], height = all.length === SPOTS.length ? Math.min(TOP, g.height + PLAY) : g.height;
+  return { game: { ...g, play: { day: today, found: all }, height }, found: all.length, gain: height - g.height };
 }
 export const nextPeak = (h: number) => PEAKS.find(p => p.m > h) ?? null;
 

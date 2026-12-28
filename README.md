@@ -41,7 +41,8 @@ npm run typecheck
 | `src/Climb.tsx` | The packing screen and the mountain |
 | `src/Widget.tsx`, `src/widgetTask.tsx` | The Home screen widget and when it refreshes |
 | `src/remind.ts` | The nightly notification |
-| `src/Kid.tsx` | How he moves and jumps |
+| `src/Kid.tsx` | How he moves: eyes, blinking, arms, legs, idle habits and reactions to touch |
+| `assets/rig/`, `src/rig.ts` | His movable parts and joints, cut from the six pictures |
 | `src/Scene.tsx`, `src/palette.ts` | Sky, hills, rain, and colours by hour |
 | `src/Glass.tsx` | The fog you wipe |
 | `src/Timeline.tsx` | The draggable day |

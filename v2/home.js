@@ -69,7 +69,7 @@ function layout(){const r=$('#screen').getBoundingClientRect();W=$('#screen').cl
   fit();ui()}
 /* Graphics memory is tight in Android's web view: ask for too much and it silently draws nothing. So his canvas covers only
    the part of the screen he can reach, never more than about 1.4 million dots, and rain and snow use a lighter one. */
-let q=1,band={t:0,h:0};function fit(){const g=geo(),X=BOX[S.look==='face'?'face':'sky'],all=!!window.__studio,t=all?0:Math.max(0,Math.floor(H*(S.look==='face'?.535:.56)-g.R*(X[1][1]+.2)-8)),b=all?H:Math.min(H,Math.ceil(H*(S.look==='face'?.56:.575)-g.R*(X[0][1]-.2)+8));band={t,h:b-t};
+let kick=0,q=1,band={t:0,h:0};function fit(){const g=geo(),X=BOX[S.look==='face'?'face':'sky'],all=!!window.__studio,t=all?0:Math.max(0,Math.floor(H*(S.look==='face'?.535:.56)-g.R*(X[1][1]+.2)-8)),b=all?H:Math.min(H,Math.ceil(H*(S.look==='face'?.56:.575)-g.R*(X[0][1]-.2)+8));band={t,h:b-t};
   let d=Math.min(devicePixelRatio||1,2.6);const px=W*band.h*d*d;if(px>1.4e6)d*=Math.sqrt(1.4e6/px);d*=q;
   const c=$('#gl');c.style.top=t+'px';c.style.height=band.h+'px';c.width=Math.round(W*d);c.height=Math.round(band.h*d);const f=$('#fx'),e=Math.min(devicePixelRatio||1,1.4);f.width=W*e;f.height=H*e;f.getContext('2d').setTransform(e,0,0,e,0,0)}
 let combFor=null;
@@ -162,7 +162,8 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
     ...cur.c,sunDir:sun,mask,ex:g.ex,ey:g.ey,er:g.er,el:1,erK:1,lidL:lidR,lidR:lidR,low:lowR,tilt:cur.tilt,look:[cur.lx*.52,cur.ly*.42,.8],pup:cur.pup,
     mouth:face?[0,mask?-.36:-.235,mask?.47:.47,mask?.29:.36]:[0,mask?-.26:-.20,mask?.30:.17,mask?.19:.18],smile:cur.smile,open:cur.open,round:cur.round,wobble:cur.wobble,ny:face?-.055:-.065,nr:face?.072:.066,text:face};
   if(badal.rub)puppet(st,dt,g,o,f,face,happy,bliss,onHim);
-  const soft=badal.dead||(badal.rub&&!badal.cur);if(soft!==S.soft){S.soft=soft;document.documentElement.classList.toggle('nogl',soft);if(!soft||badal.dead)post({drawn:1})}
+  const soft=badal.dead||(badal.rub&&!badal.cur);if(soft!==S.soft){S.soft=soft;document.documentElement.classList.toggle('nogl',soft);if(!soft){fit();kick=time+1.2}if(!soft||badal.dead)post({drawn:1})}
+  if(kick&&time>kick){kick=0;fit();if(APP)console.info('badal drawn',$('#gl').width,$('#gl').height,'level',level,'ms',Math.round(took),'err',badal.gl?badal.gl.getError():'dead')} // Android can keep showing an empty canvas until its size is set again
   if(soft){const z=g.R*(face?3.08:3.82),e=$('#still');e.style.width=z+'px';e.style.transform=`translate(${g.cx-z/2+spr.yaw*g.R*.35}px,${g.cy-z*(face?.545:.515)+spr.pitch*g.R*.25}px) rotate(${st.roll}rad) scale(${st.sq[0]},${st.sq[1]})`}
   if(face&&soft){const m=$('#temp');m.style.top=g.cy+g.R*({rain:.45,storm:.45,snow:.40,smog:.42}[o.kind]||.37)-33*U+'px';m.style.left=spr.yaw*g.R*.5+'px'}else if($('#temp').style.top)$('#temp').style.top=$('#temp').style.left='';
   badal.draw(st);fx(dt,{...g,yaw:spr.yaw,sq:spr.sq});
@@ -212,7 +213,7 @@ function poke(x,y){const g=geo(),px=(x-g.cx)/g.R-spr.yaw*.9,py=-(y-g.cy)/g.R,o=n
   else if(py<-.1&&Math.abs(px)<.5){joy=.8;say(o.feels===o.t?'It feels just like it says.':`It feels like ${deg(o.feels)}, really.`)}
   else{joy=1;snd.giggle();lineT=0;say(['Hehe. Again.','That tickles.','Yes, I’m real fluff.'][Math.random()*3|0])}post({tick:2})}
 function bind(){const cv=$('#gl');cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fence=null;badal.cur=null});
-  cv.addEventListener('webglcontextrestored',()=>{fence=null;asked={};try{badal=new Puppet(cv);badal.txt=null;ui()}catch(e){console.error(e)}}); // Android may take the graphics away while the app is in the background
+  cv.addEventListener('webglcontextrestored',()=>{fence=null;asked={};kick=time+1.2;try{badal=new Puppet(cv);badal.txt=null;ui()}catch(e){console.error(e)}}); // Android may take the graphics away while the app is in the background
   const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r=$('#screen').getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
   const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(S.view==='care')brushAt(x,y);if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(false){say('Mmm. Don’t stop.')}}}
     ptr.x=x;ptr.y=y;ptr.t=time;ptr.over=true;if(dragI!==undefined)setHour(dragI+(x-sx)/(W/17),true)};
@@ -234,7 +235,7 @@ window.demo=(l,k,v)=>{S.snap=true;setLook(l);if(v)setTimeout(()=>go(v),900);if(k
 async function start(){if(APP){document.documentElement.classList.add('app');$('#play').append($('#kinds'));S.live=true;S.wait='Looking outside.'}else{$('[data-kind=live]').remove();try{Object.assign(P,JSON.parse(localStorage.getItem('badal')||'{}'))}catch{}S.look=P.look;snd.mute(P.mute)}
   try{await document.fonts.load('80px "Bagel Fat One"','0123°')}catch{}
   try{badal=new(window.__studio?Badal:Puppet)($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
-  if(badal.dead)document.documentElement.classList.add('nogl');else setLevel(2);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
+  if(badal.dead)document.documentElement.classList.add('nogl','dead');else setLevel(2);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
   post({ready:1});if(!window.__manual)requestAnimationFrame(loop)}
 
 /* ---------- the other screens ---------- */

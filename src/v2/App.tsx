@@ -70,12 +70,13 @@ function Home() {
     if (m.ready) {
       prefs.current = await readPrefs(); ready.current = true;
       call('setPrefs', prefs.current.page); call('setVersion', `Badal 2.0.${BUILD}`);
-      show(); setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 350); setUp(true);
+      show(); setUp(true);
       if (care.current) call('openView', 'care');
       // Test builds only: "simctl launch … -demo sky:storm:week" opens a chosen look, weather and screen.
       const demo = Platform.OS === 'ios' ? Settings.get('demo') : null;
       if (typeof demo === 'string') setTimeout(() => call('demo', ...demo.split(':')), 1500);
     }
+    if (m.drawn) SplashScreen.hideAsync().catch(() => {}); // his sharp fur is on the screen
     if (m.prefs) { prefs.current = { ...prefs.current, page: m.prefs }; writePrefs(prefs.current); refreshWidget(prefs.current, data.current); plan(m.prefs, data.current); }
     if (typeof m.open === 'boolean') open.current = m.open;
     if (typeof m.search === 'string') searchPlaces(m.search).then(r => { found.current = r; call('setHits', r.map(({ name, region }, i) => ({ name, region, i })), m.search); }, () => call('setNote', 'Search needs internet.'));

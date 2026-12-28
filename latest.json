@@ -1,16 +1,20 @@
 {
-  "build": 9,
-  "version": "1.0.9",
+  "build": 11,
+  "version": "1.0.11",
   "runtime": "2f15a991cdf9",
   "apk": "https://github.com/ozeerux/weather-app/releases/download/v1.0.9/markhor-weather.apk",
   "notes": {
     "en": [
-      "A Home screen widget: he wears the weather right now",
-      "Add it from the city menu with one tap"
+      "He is alive: eyes follow your finger, he blinks, waves and walks",
+      "Every outfit has its own trick: chai sip, bat swing, lantern look",
+      "Find his 5 ticklish spots each day for 50 m",
+      "A big face watches you on the streak screen"
     ],
     "ur": [
-      "ہوم اسکرین ویجٹ: ابھی کا موسم، مارخور کے لباس میں",
-      "شہر والے مینو سے ایک ٹیپ میں لگائیں"
+      "اب یہ زندہ ہے: آنکھیں انگلی کے ساتھ چلتی ہیں، ہاتھ ہلاتا اور چلتا ہے",
+      "ہر لباس کی اپنی حرکت: چائے کی چسکی، بیٹ گھمانا، لالٹین",
+      "روز گدگدی کی 5 جگہیں ڈھونڈیں، 50 میٹر اوپر",
+      "سلسلے کی اسکرین پر بڑا چہرہ آپ کو دیکھتا ہے"
     ]
   }
 }

@@ -3,7 +3,7 @@ name: Badal v2 on iPhone
 on:
   push:
     branches: [v2]
-    paths: ['v2/**', 'src/**', 'app.json', 'package-lock.json', '.github/ios-v2.sh', '.github/workflows/v2-ios.yml']
+    paths: ['.github/ios-run.txt'] # slow, so it only runs when this file is changed
 permissions:
   contents: read
 concurrency: { group: v2-ios, cancel-in-progress: true }

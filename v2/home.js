@@ -121,6 +121,8 @@ function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k
 }
 
 /* ---------- one frame ---------- */
+/** Is this point on him, ears included? Touches that start on him never change the hour. */
+const onBody=(x,y,g)=>{const f=S.look==='face',a=(x-g.cx)/g.R/(f?1.3:1.78),b=((g.cy-y)/g.R-.08)/1.62;return a*a+b*b<1};
 const geo0=l=>l==='face'?{ex:.285,ey:.20,er:.178}:{ex:.25,ey:.14,er:.192};
 var geo=function(){const f=S.look==='face';return f?{cx:W/2,cy:H*(S.view==='care'?.56:.535),R:Math.min(W*.51,H*.25),ex:.285,ey:.20,er:.178}:{cx:W/2,cy:H*(S.view==='care'?.56:.575)+(still?0:Math.sin(time*.9)*5*U),R:Math.min(W*.315,H*.155),ex:.25,ey:.14,er:.192}};
 function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KINDS[here().kind].f,o=here(),night=isNight(o.h),face=S.look==='face',g=geo();
@@ -128,7 +130,7 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
   // targets
   joy=Math.max(0,joy-dt*.55);pet=Math.max(0,pet-dt*.5);
   const pvx=ptr.on&&dt?(ptr.x-(ptr.px??ptr.x))/g.R/dt:0,pvy=ptr.on&&dt?-(ptr.y-(ptr.py??ptr.y))/g.R/dt:0;ptr.px=ptr.on?ptr.x:undefined;ptr.py=ptr.y;ptr.wx=lerp(ptr.wx||0,pvx,.45);ptr.wy=lerp(ptr.wy||0,pvy,.45);
-  const onHim=ptr.on&&Math.hypot((ptr.x-g.cx)/1.15,ptr.y-g.cy)<g.R*1.1,rubbing=onHim&&Math.hypot(ptr.wx,ptr.wy)>.12&&S.view!=='care';
+  const onHim=ptr.on&&dragging===undefined&&onBody(ptr.x,ptr.y,g),rubbing=onHim&&Math.hypot(ptr.wx,ptr.wy)>.12&&S.view!=='care';
   if(rubbing)calm2+=dt*.42;else calm2-=dt*(ptr.on?.05:calm2>.9?.16:.34);calm2=clamp(calm2,0,1.35);const bliss=sm(.12,.75,calm2);nap(rubbing);
   const happy=clamp(joy+pet*.9,0,1)*(1-bliss*.5);
   Object.assign(tgt,{smile:lerp(f.smile,1.15,happy),open:face?lerp(f.open,1.12,happy):lerp(({storm:.7,heat:.6,snow:.32,rain:.2,clear:.5})[o.kind]??.12,.75,happy),round:lerp(face?f.round:({storm:.7,snow:.32,heat:.3})[o.kind]||0,.1,happy),lid:lerp(calm?.12:f.lid,.75,happy),low:lerp(f.low,-.12,happy),tilt:lerp(f.tilt,0,happy),
@@ -164,7 +166,7 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
   if(lineT&&time>lineT){lineT=0;paintLine(baseLine())}
 }
 /* What the phone draws: which pictures, where his eyes and mouth are in them, and how the finger moves his fur. */
-let calm2=0,buzz=0,zs=[],nextZ=0,told=0;const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+let dragging,calm2=0,buzz=0,zs=[],nextZ=0,told=0;const sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const EYES=/*EYES*/{face:[.33,.22,.23,0],sky:[.33,.15,.24,0]},NUM={face:{y:-.44,rain:-.42,storm:-.40,snow:-.42,smog:-.45},sky:{y:-.2}};
 const pic1=(l,k,n)=>(l==='face'?'f_':'s_')+(n&&(k==='clear'||k==='cloud')?'night':k);
 function puppet(st,dt,g,o,f,face,happy,bliss,onHim){const care=S.view==='care',late=o.h===S.data.set+1&&!face&&!care,n=isNight(o.h),c=cur.c,lid=(k,nn)=>{const a=face?(nn?NIGHT:KINDS[k]):null;return mixc(a?hex(a.root):[.55,.62,.80],a?hex(a.tip):nn?[.55,.62,.95]:k==='rain'||k==='storm'?[.42,.45,.56]:k==='smog'?[.75,.66,.48]:[.92,.95,1],.80)};
@@ -195,7 +197,7 @@ let odd=0;function loop(ms){requestAnimationFrame(loop);if(document.hidden)retur
 
 /* ---------- hands ---------- */
 function poke(x,y){const g=geo(),px=(x-g.cx)/g.R-spr.yaw*.9,py=-(y-g.cy)/g.R,o=now(),e=Math.hypot(Math.abs(px)-g.ex*1.1,py-g.ey*1.05)<g.er*1.15;spr.vs-=4.5;
-  if(Math.hypot(px,py)>1.35)return;if(S.wait){post({retry:1});return}snd.boop();
+  if(!onBody(x,y,g))return;if(S.wait){post({retry:1});return}snd.boop();
   if(e){blink=1;say(['Ow. That’s my eye.','I need that one.'][Math.random()*2|0])}
   else if(Math.hypot(px,py+.06)<.13){joy=1;say(o.aqi==null?'I can’t smell the air here.':o.aqi>150?`Air is ${o.aqi}. Wear a mask.`:o.aqi>100?`Air is ${o.aqi}. So-so to breathe.`:`Air is ${o.aqi}. Take a deep one.`)}
   else if(py>.34){calm2=Math.min(1.1,calm2+.24);joy=.35;spr.vs-=4;if(++pats%4===2)say(['Hehe. Pat pat.','More of that.','I like you.'][Math.random()*3|0],2600);else snd.syll&&snd.c&&snd.syll(snd.c.currentTime,300,.12,.3)}
@@ -205,8 +207,8 @@ function poke(x,y){const g=geo(),px=(x-g.cx)/g.R-spr.yaw*.9,py=-(y-g.cy)/g.R,o=n
 function bind(){const el=$('#stage');let sx,sy,mv,dragI,t0;const loc=e=>{const r=$('#screen').getBoundingClientRect(),k=W/r.width;return[(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
   const move=e=>{const[x,y]=loc(e);if(ptr.t>0){ptr.vx+=x-ptr.x;ptr.vy+=y-ptr.y}if(S.view==='care')brushAt(x,y);if(ptr.on){const d=Math.hypot(x-ptr.x,y-ptr.y);mv+=d;if(dragI===undefined){pet=clamp(pet+d/420,0,1);if(false){say('Mmm. Don’t stop.')}}}
     ptr.x=x;ptr.y=y;ptr.t=time;ptr.over=true;if(dragI!==undefined)setHour(dragI+(x-sx)/(W/17),true)};
-  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const[x,y]=loc(e);sx=x;sy=y;mv=0;t0=time;ptr.on=true;ptr.x=x;ptr.y=y;ptr.t=time;ptr.vx=ptr.vy=0;snd.wake();const g=geo();if(S.view==='care')brushAt(x,y);dragI=!S.view&&S.look==='sky'&&y<g.cy-g.R*.95?S.i:undefined});
-  el.addEventListener('pointermove',move);const up=()=>{if(ptr.on&&mv<9&&dragI===undefined&&time-t0<.6&&!S.view)poke(ptr.x,ptr.y);ptr.on=false;dragI=undefined};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',()=>ptr.over=false);
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const[x,y]=loc(e);sx=x;sy=y;mv=0;t0=time;ptr.on=true;ptr.x=x;ptr.y=y;ptr.t=time;ptr.vx=ptr.vy=0;snd.wake();const g=geo();if(S.view==='care')brushAt(x,y);dragI=dragging=!S.view&&S.look==='sky'&&y<g.cy&&!onBody(x,y,g)?S.i:undefined});
+  el.addEventListener('pointermove',move);const up=()=>{if(ptr.on&&mv<9&&dragI===undefined&&time-t0<.6&&!S.view)poke(ptr.x,ptr.y);ptr.on=false;dragI=dragging=undefined};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',()=>ptr.over=false);
   $('#hour').addEventListener('input',e=>{setHour(+e.target.value,true);ptr.t=time;const r=$('#hour').getBoundingClientRect(),s=$('#screen').getBoundingClientRect(),k=W/s.width;ptr.x=((r.left-s.left)+r.width*(S.i+.5)/24)*k;ptr.y=(r.top-s.top)*k;ptr.over=false});
   document.addEventListener('visibilitychange',()=>document.hidden?snd.sleep():snd.wake());document.addEventListener('pointerdown',()=>snd.wake(),true);
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;act(b);if(b.dataset.look){setLook(b.dataset.look);keep({look:b.dataset.look})}

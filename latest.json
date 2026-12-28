@@ -1,20 +1,21 @@
 {
-  "build": 4,
-  "version": "2.0.4",
+  "build": 5,
+  "version": "2.0.5",
   "runtime": "de506891c1e2",
   "apk": "https://github.com/ozeerux/weather-app/releases/download/v2.0.4/badal-v2.apk",
   "notes": {
     "en": [
-      "Weather you can touch: dry him, brush off snow, wash out smog",
-      "Today, 7 days, city search and settings in both looks",
-      "Live sounds for every weather, with a mute button",
-      "Home screen widget and a daily reminder"
+      "Sharp, living fur on every phone: his eyes follow your finger",
+      "Pet him like a cat: he leans in, purrs and falls asleep",
+      "Pat his head, he likes it",
+      "Care: the fur changes exactly where you rub",
+      "The buttons no longer hide behind the phone's own buttons"
     ],
     "ur": [
-      "موسم کو چھوئیں: اسے سکھائیں، برف جھاڑیں",
-      "آج، 7 دن، شہر اور سیٹنگز",
-      "ہر موسم کی آواز",
-      "ہوم اسکرین ویجٹ"
+      "ہر فون پر صاف اور زندہ بال",
+      "اسے بلی کی طرح سہلائیں، یہ سو جائے گا",
+      "سر تھپتھپائیں",
+      "جہاں رگڑیں وہیں سے صاف"
     ]
   }
 }

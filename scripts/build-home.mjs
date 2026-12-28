@@ -17,5 +17,9 @@ if (!studio) { // his pictures, one small file each, so the app reads only the o
   for (const n of names) fs.writeFileSync(`src/v2/fur/${n}.ts`, `export default [${url(n)}, ${url(n + '.map')}];\n`);
   fs.writeFileSync('src/v2/fur/index.ts', '// Made by scripts/build-home.mjs.\nexport const FUR: Record<string, () => string[]> = {\n' + names.map(n => `  ${n}: () => require('./${n}').default,`).join('\n') + '\n};\n');
 }
+if (!studio) { // the widget's twelve pictures for every weather
+  const n = fs.readdirSync('assets/v2/loop').sort();
+  fs.writeFileSync('src/v2/frames.ts', '// Made by scripts/build-home.mjs.\nexport const FRAMES: Record<string, number[]> = {\n' + [...new Set(n.map(f => f.replace(/_\d+\.webp$/, '')))].map(k => `  ${k}: [${n.filter(f => f.startsWith(k + '_')).map(f => `require('../../assets/v2/loop/${f}')`).join(', ')}],`).join('\n') + '\n};\n');
+}
 if (!studio) fs.writeFileSync('src/v2/homeHtml.ts', '// Made by scripts/build-home.mjs. Edit the files in v2/ instead.\nexport const HOME = ' + JSON.stringify(html) + ';\n');
 if (process.argv[2]) fs.writeFileSync(process.argv[2], html);

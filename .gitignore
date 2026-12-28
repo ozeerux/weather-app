@@ -41,3 +41,4 @@ yarn-error.*
 /android
 src/v2/homeHtml.ts
 src/v2/fur/
+src/v2/frames.ts

@@ -33,7 +33,20 @@ tap "7 days"; shot 4-week; adb shell input keyevent KEYCODE_BACK; sleep 3
 tap "Care"; for i in $(seq 1 14); do adb shell input swipe $((W*15/100)) $((H*(35+i)/100)) $((W*85/100)) $((H*(35+i)/100)) 250; done; sleep 4; shot 5-care; alive care; adb shell input keyevent KEYCODE_BACK; sleep 3
 tap "Settings"; tap "Real sky"; shot 6-settings
 tap "Add the widget"; sleep 2; shot 7-pin; tap "Add to home screen"; sleep 3; alive widget
-adb shell input keyevent KEYCODE_HOME; sleep 10; shot 8-widget
+adb shell input keyevent KEYCODE_HOME; sleep 10; shot 8-widget; sleep 1; shot 8b-widget; sleep 1; shot 8c-widget
+python3 - <<'P' || { echo "::warning::The widget does not move"; miss=1; }
+import sys,zlib,struct
+def rows(f): # raw pixels of a png, enough to compare the top third
+    d=open(f,'rb').read();i=8;z=b'';w=0
+    while i<len(d):
+        n,t=struct.unpack('>I4s',d[i:i+8]);c=d[i+8:i+8+n];i+=12+n
+        if t==b'IHDR':w=struct.unpack('>I',c[:4])[0]
+        if t==b'IDAT':z+=c
+    r=zlib.decompress(z);return r[w*4*150:len(r)//3]
+a,b,c=(rows(f'smoke/{n}-widget.png') for n in('8','8b','8c'))
+print('::notice::Widget pictures differ:',a!=b,b!=c);sys.exit(0 if a!=b or b!=c else 1)
+P
+echo "::notice::Airport reading near Peshawar: $(curl -s -m 15 'https://aviationweather.gov/api/data/metar?format=json&hours=2&bbox=33.56,71.04,34.46,72.12' | python3 -c 'import json,sys;print([(m["icaoId"],m["temp"],m["reportTime"]) for m in json.load(sys.stdin)][:3])' 2>&1 | tail -1)"
 adb shell dumpsys appwidget | sed -n '/^Widgets:/,/^Hosts:/p' | grep -q "$APP" && echo "::notice::Widget check: it is on the Home screen" || { echo "::warning::Widget not found"; miss=1; }
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1; sleep 8; shot 9-sky; alive again
 adb logcat -d > smoke/log.txt; E=$(grep -E "ReactNativeJS.*(rror|xception)|chromium.*Uncaught" smoke/log.txt | cut -c1-300 | head -8); [ -n "$E" ] && echo "::warning::$E"

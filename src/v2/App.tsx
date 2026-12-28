@@ -11,17 +11,18 @@ import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { CITIES } from '../copy';
 import { cacheKey, load, save } from '../store';
 import { BUILD } from '../update';
-import { fetchForecast, type Forecast, nowAt, type Place, searchPlaces } from '../weather';
+import { type Forecast, nowAt, type Place, searchPlaces } from '../weather';
 import { FUR } from './fur';
 import { HOME } from './homeHtml';
 import { type Prefs, readPrefs, writePrefs } from './prefs';
 import { allowed, onTap, plan } from './remind';
+import { fetchNow } from './fetchNow';
 import { toHome } from './toHome';
 import { UpdateCard } from './UpdateCard';
 import { addWidget, refreshWidget } from './widget';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
-const FRESH = 30 * 60e3;
+const FRESH = 12 * 60e3;
 export default function App() { return <SafeAreaProvider><StatusBar style="light" /><Home /></SafeAreaProvider>; }
 
 function Home() {
@@ -37,16 +38,22 @@ function Home() {
     if (have && Date.now() - old!.fetchedAt < FRESH) { last.current = Date.now(); return; }
     if (!have) call('setWait', 'Looking outside.', p.name);
     try {
-      const f = await fetchForecast(p); save(cacheKey(p), f);
+      const f = await fetchNow(p); save(cacheKey(p), f);
       if (id === run.current && send(f)) last.current = Date.now();
     } catch { if (id === run.current && !have) call('setWait', 'No internet. Tap me to try again.', p.name); }
   }, []);
   useEffect(() => {
     const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 6000); // never stuck on the splash
-    const s = AppState.addEventListener('change', a => { if (a === 'active' && last.current && Date.now() - last.current > FRESH) show(); });
+    const s = AppState.addEventListener('change', a => { if (a !== 'active' || !last.current) return; const d = data.current && toHome(data.current, prefs.current.place.name, Date.now()); if (d) call('setWeather', d); if (Date.now() - last.current > FRESH) show(); });
+    // The clock moves on while the app is open: this minute's weather, and a new reading every 12 minutes.
+    const m = setInterval(() => {
+      if (AppState.currentState !== 'active' || !last.current || !data.current) return;
+      if (Date.now() - last.current > FRESH) { show(); return; }
+      const d = toHome(data.current, prefs.current.place.name, Date.now()); if (d) call('setWeather', d);
+    }, 60e3);
     const b = BackHandler.addEventListener('hardwareBackPress', () => { if (!open.current) return false; call('back'); return true; });
     const n = onTap(() => { care.current = true; if (ready.current) call('openView', 'care'); });
-    return () => { clearTimeout(t); s.remove(); b.remove(); n(); };
+    return () => { clearInterval(m); clearTimeout(t); s.remove(); b.remove(); n(); };
   }, [show]);
   const move = (place: Place) => { prefs.current = { ...prefs.current, place }; writePrefs(prefs.current); show(); };
   const locate = async () => {

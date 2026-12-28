@@ -6,7 +6,9 @@ export type Hour = {
   code: number; wind: number; gust: number; uv: number; aqi: number | null;
 };
 export type Day = { date: string; max: number; min: number; code: number; sunrise: number; sunset: number; hours: Hour[] };
-export type Forecast = { days: Day[]; offset: number; fetchedAt: number };
+/** A real reading from the nearest airport weather station. */
+export type Station = { at: number; temp: number; dew: number | null; wind: number | null; sky: 'clear' | 'cloud' | null; wet: 'rain' | 'snow' | 'storm' | null; km: number };
+export type Forecast = { days: Day[]; offset: number; fetchedAt: number; elevation?: number; station?: Station | null };
 
 const clock = (iso: string) => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return h + m / 60; };
 
@@ -27,7 +29,7 @@ export function parseForecast(f: any, air: any, now: number): Forecast {
     sunrise: clock(f.daily.sunrise[d]), sunset: clock(f.daily.sunset[d]), hours: all.slice(d * 24, d * 24 + 24),
   })).filter((d: Day) => d.hours.length === 24 && d.hours.every(x => x.temp != null));
   if (!days.length) throw new Error('Empty forecast');
-  return { days, offset: f.utc_offset_seconds, fetchedAt: now };
+  return { days, offset: f.utc_offset_seconds, fetchedAt: now, elevation: f.elevation };
 }
 
 async function getJson(url: string) {

@@ -48,7 +48,17 @@ print('::notice::Widget pictures differ:',a!=b,b!=c);sys.exit(0 if a!=b or b!=c 
 P
 echo "::notice::Airport reading near Peshawar: $(curl -s -m 15 'https://aviationweather.gov/api/data/metar?format=json&hours=2&bbox=33.56,71.04,34.46,72.12' | python3 -c 'import json,sys;print([(m["icaoId"],m["temp"],m["reportTime"]) for m in json.load(sys.stdin)][:3])' 2>&1 | tail -1)"
 adb shell dumpsys appwidget | sed -n '/^Widgets:/,/^Hosts:/p' | grep -q "$APP" && echo "::notice::Widget check: it is on the Home screen" || { echo "::warning::Widget not found"; miss=1; }
-adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1; sleep 8; shot 9-sky; alive again
+adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1; sleep 6; adb shell input keyevent KEYCODE_BACK; sleep 8; shot 9-sky; alive again
 adb logcat -d > smoke/log.txt; E=$(grep -E "ReactNativeJS.*(rror|xception)|chromium.*Uncaught" smoke/log.txt | cut -c1-300 | head -8); [ -n "$E" ] && echo "::warning::$E"
+pip install -q pillow --break-system-packages 2>/dev/null || pip install -q pillow
+python3 - <<'P' || { echo "::error::Badal is not visible on the screen"; miss=1; }
+import sys
+from PIL import Image,ImageStat,ImageFilter
+bad=[]
+for n in('1-open','2-comb','2b-asleep','5-care','9-sky'): # fur has a lot of fine detail; an empty background has none
+    i=Image.open(f'smoke/{n}.png').convert('L');w,h=i.size;b=i.crop((int(w*.25),int(h*.38),int(w*.75),int(h*.58)));e=ImageStat.Stat(b.filter(ImageFilter.FIND_EDGES)).mean[0]
+    print(f'::notice::{n}: detail {e:.1f}');bad+=[n]*(e<6)
+sys.exit(1 if bad else 0)
+P
 [ $miss = 0 ] || { echo "::error::Something was missing on screen"; exit 1; }
 exit 0

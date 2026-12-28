@@ -67,8 +67,11 @@ const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(' ')})`;
 /* ---------- static parts ---------- */
 function layout(){const r=$('#screen').getBoundingClientRect();W=$('#screen').clientWidth;H=$('#screen').clientHeight;U=W/393;$('#screen').style.setProperty('--u',U+'px');
   fit();ui()}
-let q=1;function fit(){let d=Math.min(devicePixelRatio||1,2.6);const px=W*H*d*d;if(px>2.3e6)d*=Math.sqrt(2.3e6/px);d*=q;
-  const c=$('#gl');c.width=Math.round(W*d);c.height=Math.round(H*d);const f=$('#fx'),e=Math.min(devicePixelRatio||1,2);f.width=W*e;f.height=H*e;f.getContext('2d').setTransform(e,0,0,e,0,0)}
+/* Graphics memory is tight in Android's web view: ask for too much and it silently draws nothing. So his canvas covers only
+   the part of the screen he can reach, never more than about 1.4 million dots, and rain and snow use a lighter one. */
+let q=1,band={t:0,h:0};function fit(){const g=geo(),X=BOX[S.look==='face'?'face':'sky'],all=!!window.__studio,t=all?0:Math.max(0,Math.floor(H*(S.look==='face'?.535:.56)-g.R*(X[1][1]+.2)-8)),b=all?H:Math.min(H,Math.ceil(H*(S.look==='face'?.56:.575)-g.R*(X[0][1]-.2)+8));band={t,h:b-t};
+  let d=Math.min(devicePixelRatio||1,2.6);const px=W*band.h*d*d;if(px>1.4e6)d*=Math.sqrt(1.4e6/px);d*=q;
+  const c=$('#gl');c.style.top=t+'px';c.style.height=band.h+'px';c.width=Math.round(W*d);c.height=Math.round(band.h*d);const f=$('#fx'),e=Math.min(devicePixelRatio||1,1.4);f.width=W*e;f.height=H*e;f.getContext('2d').setTransform(e,0,0,e,0,0)}
 let combFor=null;
 function ui(){const D=S.data,o=now(),z=here(),sk=skin(),st=$('#screen').style;
   $('#screen').dataset.look=S.look;$('#screen').dataset.view=S.view;$('#screen').classList.toggle('done',!!S.done);$('#nights').textContent=fluff()?`Care · ${fluff()}`:'Care';$('#screen').dataset.night=dark(z)?1:0;
@@ -93,7 +96,7 @@ function placeSun(){const p=sunPos(S.i===S.data.at&&S.data.clock!=null&&S.live?S
 function setHour(i,by){i=clamp(Math.round(i),0,S.data.hours.length-1);if(i===S.i)return;const k=now().kind,nn=dark(now());S.i=i;if(by&&!used){used=true;$('#hint').classList.add('gone')}
   if(k!==now().kind||nn!==dark(now())){lineT=0;spr.vs+=2.4}else spr.vs+=.25;ui();if(by){const T=S.data.hours.map(x=>x.t);snd.tick((now().t-Math.min(...T))/Math.max(1,Math.max(...T)-Math.min(...T)));post({tick:1})}}
 function setData(d,kind){S.data=d;S.kind=kind;S.i=d.at;combFor=null;lineT=0;spr.vs+=3;joy=0;ui()}
-function setLook(l){S.look=l;S.snap=true;lineT=0;spr.vs=4;parts=[];beads=[];$('#hint').textContent=l==='face'?'Comb him to change the hour':'Drag the sun to change the hour';ui();warm=0}
+function setLook(l){S.look=l;S.snap=true;fit();lineT=0;spr.vs=4;parts=[];beads=[];$('#hint').textContent=l==='face'?'Comb him to change the hour':'Drag the sun to change the hour';ui();warm=0}
 const post=o=>window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(o));
 
 /* ---------- weather in front of him ---------- */
@@ -154,7 +157,7 @@ function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KI
   const hx=(ptr.x-g.cx)/g.R*.92-spr.yaw*.9,hy=-(ptr.y-g.cy)/g.R*.92+spr.pitch*.9;if(!idle){tx=hx;ty=hy}
   const br=still?0:Math.sin(time*lerp(1.9,1.25,bliss))*lerp(.012,.022,bliss),sh=cur.shiver&&!still?Math.sin(time*46)*.006*cur.shiver:0,b=spr.sq*.05;
   const sun=face||!S.sun?[-.35,.72,.6]:(()=>{const x=(S.sun.x-g.cx)/(W*.5),y=(g.cy-S.sun.y)/(H*.45),l=Math.hypot(x,y,.55);return[x/l,y/l,.55/l]})();
-  const mask=!!f.mask,st={shape:S.look==='face'?'face':'cloud',t:time,res:[W,H],c:[g.cx+sh*g.R*2,g.cy],R:g.R,len:cur.len,wet:cur.wet,snow:cur.snow,stat:cur.stat,wind:cur.wind,droop:cur.droop,hot:cur.hot,flash:flash*.5,blush:cur.blush,
+  const mask=!!f.mask,st={shape:S.look==='face'?'face':'cloud',t:time,res:[W,band.h],c:[g.cx+sh*g.R*2,g.cy-band.t],R:g.R,len:cur.len,wet:cur.wet,snow:cur.snow,stat:cur.stat,wind:cur.wind,droop:cur.droop,hot:cur.hot,flash:flash*.5,blush:cur.blush,
     sq:[1+br-b,1-br+b,1],yaw:spr.yaw,pitch:spr.pitch,roll:(still?0:Math.sin(time*.7)*.02)+spr.yaw*.12+spr.roll,touch:[tx,ty,touchK,0],tv:[clamp(ptr.vx*.05,-1.2,1.2),clamp(-ptr.vy*.05,-1.2,1.2)],dens:face?62:46,
     ...cur.c,sunDir:sun,mask,ex:g.ex,ey:g.ey,er:g.er,el:1,erK:1,lidL:lidR,lidR:lidR,low:lowR,tilt:cur.tilt,look:[cur.lx*.52,cur.ly*.42,.8],pup:cur.pup,
     mouth:face?[0,mask?-.36:-.235,mask?.47:.47,mask?.29:.36]:[0,mask?-.26:-.20,mask?.30:.17,mask?.19:.18],smile:cur.smile,open:cur.open,round:cur.round,wobble:cur.wobble,ny:face?-.055:-.065,nr:face?.072:.066,text:face};

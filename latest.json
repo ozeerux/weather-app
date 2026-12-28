@@ -1,21 +1,18 @@
 {
-  "build": 5,
-  "version": "2.0.5",
+  "build": 6,
+  "version": "2.0.6",
   "runtime": "de506891c1e2",
   "apk": "https://github.com/ozeerux/weather-app/releases/download/v2.0.4/badal-v2.apk",
   "notes": {
     "en": [
-      "Sharp, living fur on every phone: his eyes follow your finger",
-      "Pet him like a cat: he leans in, purrs and falls asleep",
-      "Pat his head, he likes it",
-      "Care: the fur changes exactly where you rub",
-      "The buttons no longer hide behind the phone's own buttons"
+      "Rubbing his head no longer changes the hour, in both looks",
+      "Change the hour with the comb (Big face) or the sun and sky (Real sky)",
+      "Pet his ears and the top of his head too"
     ],
     "ur": [
-      "ہر فون پر صاف اور زندہ بال",
-      "اسے بلی کی طرح سہلائیں، یہ سو جائے گا",
-      "سر تھپتھپائیں",
-      "جہاں رگڑیں وہیں سے صاف"
+      "سر سہلانے سے اب وقت نہیں بدلتا",
+      "وقت کنگھی یا سورج سے بدلیں",
+      "کان بھی سہلائیں"
     ]
   }
 }

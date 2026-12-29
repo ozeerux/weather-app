@@ -1,6 +1,10 @@
 name: probe
 on: { push: { branches: [probe] } }
 permissions: { contents: write }
+env:
+  EXPO_PUBLIC_BUILD: '99'
+  EXPO_PUBLIC_UPDATES: https://raw.githubusercontent.com/${{ github.repository }}/probe-none
+  UPDATES_BRANCH: updates-v2
 jobs:
   smoke: # every version is used on a virtual phone first, also when no new APK is needed
     runs-on: ubuntu-latest

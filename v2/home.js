@@ -1,3 +1,7 @@
+let PV='base';try{const n=+(localStorage.getItem('pv')||0);localStorage.setItem('pv',n+1);PV=['base','small','copy','keep','layer','nudge','opaque','nokick','base'][n%9]}catch{}
+if(PV==='small'){const d=devicePixelRatio;Object.defineProperty(window,'devicePixelRatio',{get:()=>Math.min(d,1.6)})}
+{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){return g.call(this,t,o&&PV==='keep'?{...o,preserveDrawingBuffer:true}:o)}}
+let PX='',BADU='';
 // The v2.0 home screen: two looks, one creature.
 const $=s=>document.querySelector(s);
 const APP=!!window.__app||!!window.ReactNativeWebView||location.hash==='#app';
@@ -166,10 +170,10 @@ function frame(t){if(!(W>1&&H>1)){layout();if(!(W>1&&H>1))return}heal();const dt
     mouth:face?[0,mask?-.36:-.235,mask?.47:.47,mask?.29:.36]:[0,mask?-.26:-.20,mask?.30:.17,mask?.19:.18],smile:cur.smile,open:cur.open,round:cur.round,wobble:cur.wobble,ny:face?-.055:-.065,nr:face?.072:.066,text:face};
   if(badal.rub)puppet(st,dt,g,o,f,face,happy,bliss,onHim);
   const soft=badal.dead||(badal.rub&&(!badal.cur||(APP&&seen<3)));if(soft!==S.soft){S.soft=soft;document.documentElement.classList.toggle('nogl',soft);if(!soft){fit();kick=time+1.2}if(!soft||badal.dead)post({drawn:1})}
-  if(kick&&time>kick){kick=0;fit();} // Android can keep showing an empty canvas until its size is set again
+  if(kick&&time>kick){kick=0;if(PV!=='nokick')fit();} // Android can keep showing an empty canvas until its size is set again
   if(soft){const z=g.R*(face?3.08:3.82),e=$('#still');e.style.width=z+'px';e.style.transform=`translate(${g.cx-z/2+spr.yaw*g.R*.35}px,${g.cy-z*(face?.545:.515)+spr.pitch*g.R*.25}px) rotate(${st.roll}rad) scale(${st.sq[0]},${st.sq[1]})`}
   if(face&&soft){const m=$('#temp');m.style.top=g.cy+g.R*({rain:.45,storm:.45,snow:.40,smog:.42}[o.kind]||.37)-33*U+'px';m.style.left=spr.yaw*g.R*.5+'px'}else if($('#temp').style.top)$('#temp').style.top=$('#temp').style.left='';
-  badal.draw(st);fx(dt,{...g,yaw:spr.yaw,sq:spr.sq});
+  badal.draw(st);PD(st);fx(dt,{...g,yaw:spr.yaw,sq:spr.sq});
   if(lineT&&time>lineT){lineT=0;paintLine(baseLine())}
 }
 /* What the phone draws: which pictures, where his eyes and mouth are in them, and how the finger moves his fur. */
@@ -269,3 +273,12 @@ function act(b){const d=b.dataset;if(d.sound){const m=d.sound==='off';keep({mute
   if(d.go!==undefined)go(d.go);if(d.unit){keep({f:d.unit==='f'});sync();ui()}if(d.day!==undefined){S.day=+d.day;snd.tick(S.day/6);if(S.look==='face')document.querySelectorAll('.day').forEach((e,i)=>e.setAttribute('aria-expanded',i===S.day));else week()}
   if(d.remind!==undefined)remind(d.remind?(P.remind||'21:00'):null);if(b.id==='here'){go('');S.live=true;APP?post({here:1}):0}if(b.id==='addw')APP?post({widget:1}):$('#wnote').textContent='This works in the phone app.'}
 start();
+
+let PC;function PD(st){const gl=badal.gl,g=$('#gl');if(!gl)return;
+ if(frames%20===3){const b=new Uint8Array(4),o=[];for(const y of[.35,.5,.65]){gl.readPixels(g.width*.3|0,g.height*y|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);o.push([...b].join('.'))}PX=o.join(' ');const bad=[];const w=(k,v)=>{if(typeof v==='number'){if(!Number.isFinite(v))bad.push(k)}else if(v&&typeof v==='object')for(const i in v)w(k+'.'+i,v[i])};w('',st);BADU=bad.join(',')+' c='+st.c.map(x=>x.toFixed(0))+' R='+st.R.toFixed(0)+' res='+st.res.map(x=>x.toFixed(0))+' mix='+badal.mix.toFixed(2)+' css='+getComputedStyle(g).display+JSON.stringify(g.getBoundingClientRect())}
+ if(PV==='copy'){if(!PC){PC=document.createElement('canvas');PC.style.cssText='position:absolute;left:0;width:100%;pointer-events:none';g.after(PC);g.style.visibility='hidden'}if(PC.width!==g.width||PC.height!==g.height){PC.width=g.width;PC.height=g.height}PC.style.top=g.style.top;PC.style.height=g.style.height;const x=PC.getContext('2d');x.clearRect(0,0,PC.width,PC.height);x.drawImage(g,0,0)}}
+if(PV==='layer')$('#gl').style.willChange='transform';
+if(PV==='nudge')for(const t of[4,8])setTimeout(()=>{q=t===4?.97:1;fit()},t*1000);
+if(PV==='opaque')$('#gl').style.background='#0f0';
+for(const t of[3,12])setTimeout(()=>post({note:'@'+PV+' '+t+'s frames '+frames+' px '+PX+' bad '+BADU}),t*1000);
+setTimeout(()=>{const e=document.createElement('b');e.textContent=PV;e.style.cssText='position:fixed;right:20px;top:190px;font-size:28px;z-index:99;color:#000;background:#fff';document.body.append(e)},3000);

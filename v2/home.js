@@ -13,7 +13,7 @@ const KINDS={ // look 1 colours, face and body for each weather
 };
 const NIGHT={bg:'#8A1259',tip:'#FF9ACB',root:'#5A0838',ink:'#FFFFFF',tray:'#3D0526',lit:'#FFD9EC'};
 const LINES={
- clear:['I’m warm bread today.','Nothing up there but blue.'],cloud:['My cousins are visiting today.','Soft light. Good hair day.'],
+ clear:['I’m warm bread today.','Just me and a few birds.'],cloud:['My cousins are visiting today.','Soft light. Good hair day.'],
  rain:['I just washed this fur.','Take an umbrella. I am one.'],snow:['Is there snow on my nose?','C-c-cold. Wear the coat.'],
  heat:['I’m melting. Water, please.','Find some shade and stay in it.'],smog:['Mask on. The air is bad.','Windows shut today, please.'],storm:['My hair did this alone.','Stay in. I’ll do the shouting.'],
  night:['Shh. Counting stars.','Five more hours, please.']};
@@ -74,7 +74,7 @@ let kick=0,q=1,band={t:0,h:0};function fit(){const g=geo(),X=BOX[S.look==='face'
   const c=$('#gl');c.style.top=t+'px';c.style.height=band.h+'px';c.width=Math.round(W*d);c.height=Math.round(band.h*d);const f=$('#fx'),e=Math.min(devicePixelRatio||1,1.4);f.width=W*e;f.height=H*e;f.getContext('2d').setTransform(e,0,0,e,0,0)}
 let combFor=null;
 function ui(){const D=S.data,o=now(),z=here(),sk=skin(),st=$('#screen').style;
-  $('#screen').dataset.look=S.look;$('#screen').dataset.view=S.view;$('#screen').classList.toggle('done',!!S.done);$('#nights').textContent=fluff()?`Care · ${fluff()}`:'Care';$('#screen').dataset.night=dark(z)?1:0;
+  $('#screen').dataset.look=S.look;$('#screen').dataset.view=S.view;$('#screen').classList.toggle('done',!!S.done);$('#nights').textContent=fluff()?`Care · ${fluff()}`:'Care';$('#screen').dataset.night=dark(z)?1:0;$('#screen').dataset.sky=z.kind;
   st.setProperty('--ink',css(sk.ink));st.setProperty('--tray',css(sk.tray));st.setProperty('--lit',css(sk.lit));st.setProperty('--sheet',S.look==='face'?css(sk.tray):dark(o)?'#11184F':'#0B3A78');
   if(S.look==='face')st.setProperty('--bg',css(sk.bg));else{const c=sky();st.setProperty('--s1',css(c[0]));st.setProperty('--s2',css(c[1]));st.setProperty('--s3',css(c[2]));const lum=c[2][0]*.3+c[2][1]*.6+c[2][2]*.1;st.setProperty('--low',lum>.5?'#0A2347':'#fff')}
   $('#city').textContent=D.city;$('#temp').textContent=deg(o.t);$('#when').textContent=S.i===D.at?(APP&&D.sample&&!S.wait?'Pretend weather':D.clock==null||S.wait?'Now':'Now, '+hm(D.clock)):clock(o.h);

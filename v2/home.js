@@ -128,7 +128,10 @@ function fx(dt,g){const c=$('#fx').getContext('2d');c.clearRect(0,0,W,H);const k
 const onBody=(x,y,g)=>{const f=S.look==='face',a=(x-g.cx)/g.R/(f?1.3:1.78),b=((g.cy-y)/g.R-.08)/1.62;return a*a+b*b<1};
 const geo0=l=>l==='face'?{ex:.285,ey:.20,er:.178}:{ex:.25,ey:.14,er:.192};
 var geo=function(){const f=S.look==='face';return f?{cx:W/2,cy:H*(S.view==='care'?.56:.535),R:Math.min(W*.51,H*.25),ex:.285,ey:.20,er:.178}:{cx:W/2,cy:H*(S.view==='care'?.56:.575)+(still?0:Math.sin(time*.9)*5*U),R:Math.min(W*.315,H*.155),ex:.25,ey:.14,er:.192}};
-function frame(t){const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KINDS[here().kind].f,o=here(),night=dark(o),face=S.look==='face',g=geo();
+/* Android can open the page before it has a size. Dividing by that size gives "not a number", which would then stay in his
+   springs for good and make him invisible. So nothing moves without a size, and a bad number never survives a frame. */
+function heal(){for(const o of[spr,cur,ptr])for(const k in o)if(typeof o[k]==='number'&&!Number.isFinite(o[k])){if(o===cur&&k in tgt)delete o[k];else o[k]=0}if(!Number.isFinite(tx+ty))tx=ty=0;if(!Number.isFinite(touchK))touchK=0}
+function frame(t){if(!(W>1&&H>1)){layout();if(!(W>1&&H>1))return}heal();const dt=Math.min(.12,t-last||.016);last=t;time+=dt;const f=KINDS[here().kind].f,o=here(),night=dark(o),face=S.look==='face',g=geo();
   const calm=night&&(o.kind==='clear'||o.kind==='cloud');
   // targets
   joy=Math.max(0,joy-dt*.55);pet=Math.max(0,pet-dt*.5);
@@ -236,7 +239,7 @@ async function start(){if(APP){document.documentElement.classList.add('app');$('
   try{await document.fonts.load('80px "Bagel Fat One"','0123°')}catch{}
   try{badal=new(window.__studio?Badal:Puppet)($('#gl'))}catch(e){console.error(e);badal={dead:true,draw(){},setText(){}}}
   if(badal.dead)document.documentElement.classList.add('nogl','dead');else setLevel(TOP);badal.txt=null;S.i=S.data.at;const h=location.hash.slice(1);if(h==='sky')S.look='sky';layout();setLook(S.look);bind();sync();hits(CITY);if(APP)snd.wake();new ResizeObserver(layout).observe($('#screen'));
-  post({ready:1});if(APP)for(const t of[2,6,15,40])setTimeout(()=>post({note:`${t}s frames ${frames} level ${level} took ${Math.round(took)} size ${$('#gl').width}x${$('#gl').height} fur ${badal.cur} soft ${S.soft} err ${badal.dead?'dead':badal.gl.getError()}`}),t*1000);if(!window.__manual)requestAnimationFrame(loop)}
+  post({ready:1});if(APP)for(const t of[2,6,15,40])setTimeout(()=>post({note:`${t}s frames ${frames} level ${level} took ${Math.round(took)} size ${$('#gl').width}x${$('#gl').height} fur ${badal.cur} soft ${S.soft} turn ${spr.yaw.toFixed(2)} ${spr.roll.toFixed(2)} at ${W}x${H} err ${badal.dead?'dead':badal.gl.getError()}`}),t*1000);if(!window.__manual)requestAnimationFrame(loop)}
 
 /* ---------- the other screens ---------- */
 const CITY=['Peshawar','Lahore','Karachi','Islamabad','Quetta','Multan','Abbottabad','Skardu'].map(name=>({name}));

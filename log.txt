@@ -1,0 +1,447 @@
+12-29 06:05:12.131  5285  5285 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:05:13.648   519   551 I ActivityManager: Start proc 5581:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:05:13.682  5581  5581 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:05:13.807   519   551 I ActivityManager: Start proc 5625:com.google.android.webview:webview_apk/u0a133 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-29 06:05:14.190  5625  5668 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-29 06:05:14.216  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.216  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.254  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.254  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.475  5581  5610 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:05:14.550  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.550  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.707  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.710  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.758  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.764  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.995  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.995  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.999  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:14.999  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:16.104  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:16.104  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:16.538  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:16.538  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:16.553  5365  5508 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 117 size 860x1627 fur f_clear soft true turn 0.00 0.00 at 412x915 err 0'
+12-29 06:05:16.571  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:16.571  5581  5656 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:18.382  5365  5508 I ReactNativeJS: 'BADAL', '@base 3s frames 6 px 73.7.20.255 241.103.16.255 238.183.61.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:05:20.573  5365  5508 I ReactNativeJS: 'BADAL', '6s frames 32 level 3 took 17 size 860x1627 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:05:26.264  5365  5508 I ReactNativeJS: 'BADAL', '@base 12s frames 107 px 0.0.0.0 0.0.0.0 0.0.0.0 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:05:29.551  5365  5508 I ReactNativeJS: 'BADAL', '15s frames 150 level 3 took 50 size 860x1627 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:05:30.847   519   536 I ActivityManager: Killing 5581:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i0 (adj 0): isolated not needed
+12-29 06:05:33.200  6003  6003 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:05:34.403   519   551 I ActivityManager: Start proc 6111:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:05:34.479  6111  6111 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:05:34.746  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:34.746  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:34.871  6111  6146 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:05:34.895  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:34.902  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.006  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.007  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.021  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.021  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.062  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.063  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.309  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:35.310  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:36.776  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:36.776  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:36.855  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:36.855  6111  6156 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:36.921  6033  6081 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 117 size 659x1246 fur f_clear soft true turn 0.00 0.00 at 412x915 err 0'
+12-29 06:05:39.029  6033  6081 I ReactNativeJS: 'BADAL', '@small 3s frames 6 px 73.7.20.255 255.109.17.255 201.133.25.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:05:41.059  6033  6081 I ReactNativeJS: 'BADAL', '6s frames 18 level 2 took 100 size 527x997 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:05:46.811  6033  6081 I ReactNativeJS: 'BADAL', '@small 12s frames 65 px 59.7.2.255 127.116.92.255 255.222.73.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:05:50.000  6033  6081 I ReactNativeJS: 'BADAL', '15s frames 92 level 2 took 83 size 527x997 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:05:55.016   519   600 I ActivityManager: Killing 6111:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i1 (adj 0): isolated not needed
+12-29 06:05:57.274  6348  6348 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:05:58.408   519   551 I ActivityManager: Start proc 6414:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:05:58.438  6414  6414 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:05:58.681  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.681  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.702  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.704  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.784  6414  6441 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:05:58.808  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.808  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.838  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.838  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.870  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:58.870  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:59.068  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:05:59.068  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:00.705  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:00.705  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:00.836  6361  6395 I ReactNativeJS: 'BADAL', '2s frames 2 level 3 took 1517 size 860x1627 fur f_clear soft true turn 0.00 0.00 at 412x915 err 0'
+12-29 06:06:01.054  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:01.054  6414  6459 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:01.659  6361  6395 I ReactNativeJS: 'BADAL', '@copy 3s frames 4 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:06:04.916  6361  6395 I ReactNativeJS: 'BADAL', '6s frames 18 level 1 took 100 size 516x976 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:06:10.630  6361  6395 I ReactNativeJS: 'BADAL', '@copy 12s frames 63 px 54.3.11.255 209.206.201.255 254.213.70.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:06:13.824  6361  6395 I ReactNativeJS: 'BADAL', '15s frames 91 level 1 took 100 size 516x976 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:06:18.033   519   535 I ActivityManager: Killing 6414:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i2 (adj 0): isolated not needed
+12-29 06:06:20.271  6655  6655 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:06:20.965   519   551 I ActivityManager: Start proc 6720:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:06:20.985  6720  6720 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:06:21.183  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.183  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.265  6720  6740 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:06:21.285  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.285  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.310  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.310  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.321  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.321  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.478  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:21.478  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:22.338  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:22.338  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:22.623  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:22.623  6720  6763 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:24.295  6670  6702 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 100 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:06:24.413  6670  6702 I ReactNativeJS: 'BADAL', '@keep 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:06:27.375  6670  6702 I ReactNativeJS: 'BADAL', '6s frames 22 level 2 took 17 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:06:33.179  6670  6702 I ReactNativeJS: 'BADAL', '@keep 12s frames 67 px 51.3.0.255 205.202.197.255 250.194.57.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:06:36.442  6670  6702 I ReactNativeJS: 'BADAL', '15s frames 88 level 2 took 100 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:06:41.364   519  2005 I ActivityManager: Killing 6720:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i3 (adj 0): isolated not needed
+12-29 06:06:43.561  6868  6868 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:06:44.355   519   551 I ActivityManager: Start proc 6933:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:06:44.366  6933  6933 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:06:44.655  6933  6946 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:06:44.675  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.675  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.714  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.715  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.737  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.737  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.746  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.746  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.771  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.771  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.791  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:44.791  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:45.800  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:45.800  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:45.921  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:45.921  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:46.121  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:46.121  6933  6978 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:06:48.078  6881  6914 I ReactNativeJS: 'BADAL', '2s frames 7 level 3 took 300 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:06:48.078  6881  6914 I ReactNativeJS: 'BADAL', '@layer 3s frames 7 px 73.7.20.255 244.105.16.255 220.159.42.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:06:50.777  6881  6914 I ReactNativeJS: 'BADAL', '6s frames 26 level 2 took 150 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:06:56.661  6881  6914 I ReactNativeJS: 'BADAL', '@layer 12s frames 73 px 54.5.0.255 205.202.197.255 250.194.57.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:06:59.755  6881  6914 I ReactNativeJS: 'BADAL', '15s frames 97 level 2 took 17 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:07:04.076   519  2263 I ActivityManager: Killing 6933:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i4 (adj 0): isolated not needed
+12-29 06:07:06.374  7031  7031 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:07:06.934   519   551 I ActivityManager: Start proc 7097:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:07:06.952  7097  7097 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:07:07.179  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.179  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.245  7097  7116 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:07:07.271  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.271  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.280  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.280  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.322  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.323  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.423  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:07.423  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:08.254  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:08.254  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:08.532  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:08.532  7097  7141 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:09.889  7044  7078 I ReactNativeJS: 'BADAL', '2s frames 5 level 3 took 433 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:07:10.351  7044  7078 I ReactNativeJS: 'BADAL', '@nudge 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:07:13.334  7044  7078 I ReactNativeJS: 'BADAL', '6s frames 27 level 2 took 133 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:07:19.206  7044  7078 I ReactNativeJS: 'BADAL', '@nudge 12s frames 64 px 56.5.13.255 209.206.201.255 255.220.75.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:07:22.468  7044  7078 I ReactNativeJS: 'BADAL', '15s frames 83 level 2 took 133 size 860x1627 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:07:27.110   519  2263 I ActivityManager: Killing 7097:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i5 (adj 0): isolated not needed
+12-29 06:07:29.331  7213  7213 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:07:29.955   519   551 I ActivityManager: Start proc 7277:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:07:29.969  7277  7277 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:07:30.231  7277  7307 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:07:30.254  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.255  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.276  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.276  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.284  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.285  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.312  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.312  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.407  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:30.408  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:31.255  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:31.255  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:31.533  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:31.534  7277  7323 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:33.023  7226  7259 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 83 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:07:33.313  7226  7259 I ReactNativeJS: 'BADAL', '@opaque 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:07:36.343  7226  7259 I ReactNativeJS: 'BADAL', '6s frames 26 level 2 took 133 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:07:42.224  7226  7259 I ReactNativeJS: 'BADAL', '@opaque 12s frames 72 px 55.3.12.255 209.206.201.255 255.220.75.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:07:45.328  7226  7259 I ReactNativeJS: 'BADAL', '15s frames 96 level 2 took 50 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:07:49.572   519  2005 I ActivityManager: Killing 7277:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i6 (adj 0): isolated not needed
+12-29 06:07:51.776  7375  7375 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:07:52.513   519   551 I ActivityManager: Start proc 7439:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i7 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:07:52.522  7439  7439 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:07:52.809  7439  7451 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:07:52.830  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.831  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.858  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.858  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.862  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.862  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.906  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.907  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.938  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:52.938  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:53.008  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:53.008  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:53.934  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:53.934  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:53.987  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:53.987  7439  7484 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:07:55.855  7388  7421 I ReactNativeJS: 'BADAL', '2s frames 6 level 3 took 367 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:07:55.857  7388  7421 I ReactNativeJS: 'BADAL', '@nokick 3s frames 7 px 71.8.20.255 255.109.17.255 198.126.26.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:07:58.941  7388  7421 I ReactNativeJS: 'BADAL', '6s frames 28 level 2 took 117 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:08:04.730  7388  7421 I ReactNativeJS: 'BADAL', '@nokick 12s frames 74 px 56.5.16.255 207.204.199.255 254.208.65.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:08:07.855  7388  7421 I ReactNativeJS: 'BADAL', '15s frames 98 level 2 took 83 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:08:11.868   519  2410 I ActivityManager: Killing 7439:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i7 (adj 0): isolated not needed
+12-29 06:08:14.015  7537  7537 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:08:14.745   519   551 I ActivityManager: Start proc 7603:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i8 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:08:14.764  7550  7616 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.uzairdesign.markhorweather.v2/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-29 06:08:14.764  7550  7616 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-29 06:08:14.806  7603  7603 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:08:14.953  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:14.954  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:14.961  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:14.962  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.033  7603  7638 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:08:15.052  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.054  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.065  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.065  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.084  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.084  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.175  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:15.175  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:16.038  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:16.038  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:16.317  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:16.317  7603  7648 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:18.135  7550  7584 I ReactNativeJS: 'BADAL', '2s frames 5 level 3 took 283 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:08:18.135  7550  7584 I ReactNativeJS: 'BADAL', '@base 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:08:21.079  7550  7584 I ReactNativeJS: 'BADAL', '6s frames 26 level 2 took 17 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:08:26.956  7550  7584 I ReactNativeJS: 'BADAL', '@base 12s frames 72 px 55.4.12.255 210.207.201.255 255.226.80.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:08:30.210  7550  7584 I ReactNativeJS: 'BADAL', '15s frames 98 level 2 took 117 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:08:34.568   519   536 I ActivityManager: Killing 7603:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i8 (adj 0): isolated not needed
+12-29 06:08:36.857  7712  7712 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:08:37.666   519   551 I ActivityManager: Start proc 7790:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i9 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:08:37.681  7790  7790 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:08:37.962  7790  7813 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:08:37.982  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:37.982  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.008  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.008  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.027  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.027  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.128  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.128  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.972  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:38.972  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:39.242  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:39.242  7790  7833 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:08:41.206  7726  7771 I ReactNativeJS: 'BADAL', '2s frames 5 level 3 took 283 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:08:41.206  7726  7771 I ReactNativeJS: 'BADAL', '@base 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:08:44.016  7726  7771 I ReactNativeJS: 'BADAL', '6s frames 23 level 2 took 100 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:08:49.988  7726  7771 I ReactNativeJS: 'BADAL', '@base 12s frames 70 px 52.4.0.255 205.202.197.255 250.194.57.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:08:53.090  7726  7771 I ReactNativeJS: 'BADAL', '15s frames 94 level 2 took 100 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:08:57.114   519   891 I ActivityManager: Killing 7790:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i9 (adj 0): isolated not needed
+12-29 06:08:59.301  7900  7900 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:08:59.999   519   551 I ActivityManager: Start proc 7964:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i10 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:09:00.014  7964  7964 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:09:00.316  7964  7984 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:09:00.332  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.332  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.348  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.349  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.403  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.404  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.505  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:00.505  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:01.321  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:01.321  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:01.547  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:01.547  7964  8008 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:02.961  7914  7946 I ReactNativeJS: 'BADAL', '2s frames 5 level 3 took 250 size 659x1246 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:09:03.319  7914  7946 I ReactNativeJS: 'BADAL', '@small 3s frames 7 px 73.7.20.255 253.109.17.255 202.136.25.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:09:06.367  7914  7946 I ReactNativeJS: 'BADAL', '6s frames 31 level 3 took 83 size 659x1246 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:09:12.272  7914  7946 I ReactNativeJS: 'BADAL', '@small 12s frames 79 px 55.5.16.255 207.204.199.255 248.198.58.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:09:15.430  7914  7946 I ReactNativeJS: 'BADAL', '15s frames 105 level 3 took 50 size 659x1246 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:09:19.887   519   536 I ActivityManager: Killing 7964:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i10 (adj 0): isolated not needed
+12-29 06:09:22.171  8067  8067 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:09:22.906   519   551 I ActivityManager: Start proc 8133:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i11 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:09:22.918  8133  8133 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:09:23.205  8133  8154 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:09:23.227  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.228  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.268  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.268  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.285  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.285  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.316  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.317  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.430  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:23.430  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:24.571  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:24.571  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:24.987  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:24.987  8133  8178 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:25.567  8081  8115 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 217 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:09:26.617  8081  8115 I ReactNativeJS: 'BADAL', '@copy 3s frames 5 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:09:29.268  8081  8115 I ReactNativeJS: 'BADAL', '6s frames 19 level 2 took 117 size 688x1302 fur f_clear soft false turn 0.02 0.00 at 412x915 err 0'
+12-29 06:09:35.118  8081  8115 I ReactNativeJS: 'BADAL', '@copy 12s frames 60 px 132.72.35.255 193.181.157.255 255.227.77.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:09:38.293  8081  8115 I ReactNativeJS: 'BADAL', '15s frames 81 level 2 took 133 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:09:42.326   519  2419 I ActivityManager: Killing 8133:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i11 (adj 0): isolated not needed
+12-29 06:09:44.489  8226  8226 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:09:45.265   519   551 I ActivityManager: Start proc 8291:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i12 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:09:45.283  8291  8291 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:09:45.515  8291  8319 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:09:45.538  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.538  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.578  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.578  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.589  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.589  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.723  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:45.723  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:46.624  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:46.625  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:46.898  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:46.898  8291  8336 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:09:48.527  8239  8273 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 100 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:09:48.723  8239  8273 I ReactNativeJS: 'BADAL', '@keep 3s frames 5 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:09:51.663  8239  8273 I ReactNativeJS: 'BADAL', '6s frames 24 level 2 took 150 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:09:57.475  8239  8273 I ReactNativeJS: 'BADAL', '@keep 12s frames 69 px 55.4.12.255 210.206.201.255 255.225.80.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:10:00.663  8239  8273 I ReactNativeJS: 'BADAL', '15s frames 93 level 2 took 83 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:10:04.929   519  2210 I ActivityManager: Killing 8291:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i12 (adj 0): isolated not needed
+12-29 06:10:07.151  8475  8475 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:10:07.937   519   551 I ActivityManager: Start proc 8541:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i13 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:10:07.964  8541  8541 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:10:08.164  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.166  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.248  8541  8575 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:10:08.273  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.279  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.326  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.326  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.349  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.349  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.529  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:08.530  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:09.404  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:09.404  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:09.734  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:09.736  8541  8585 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:11.545  8488  8522 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 200 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:10:11.553  8488  8522 I ReactNativeJS: 'BADAL', '@layer 3s frames 5 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:10:14.367  8488  8522 I ReactNativeJS: 'BADAL', '6s frames 23 level 2 took 117 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:10:20.176  8488  8522 I ReactNativeJS: 'BADAL', '@layer 12s frames 69 px 55.6.16.255 207.204.199.255 253.203.62.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:10:23.394  8488  8522 I ReactNativeJS: 'BADAL', '15s frames 92 level 2 took 133 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:10:27.775   519   889 I ActivityManager: Killing 8541:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i13 (adj 0): isolated not needed
+12-29 06:10:30.124  8697  8697 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:10:30.837   519   551 I ActivityManager: Start proc 8763:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i14 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:10:30.852  8763  8763 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:10:31.158  8763  8782 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:10:31.183  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.183  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.220  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.224  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.230  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.230  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.289  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.289  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.366  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:31.367  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:32.371  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:32.372  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:32.420  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:32.421  8763  8808 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:34.055  8710  8744 I ReactNativeJS: 'BADAL', '2s frames 6 level 3 took 400 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:10:34.103  8710  8744 I ReactNativeJS: 'BADAL', '@nudge 3s frames 7 px 71.8.20.255 255.109.17.255 198.126.26.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:10:37.283  8710  8744 I ReactNativeJS: 'BADAL', '6s frames 27 level 2 took 17 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:10:43.173  8710  8744 I ReactNativeJS: 'BADAL', '@nudge 12s frames 66 px 56.5.12.255 209.206.201.255 255.220.75.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:10:46.271  8710  8744 I ReactNativeJS: 'BADAL', '15s frames 85 level 2 took 117 size 860x1627 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:10:50.757   519   594 I ActivityManager: Killing 8763:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i14 (adj 0): isolated not needed
+12-29 06:10:53.005  8857  8857 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:10:53.681   519   551 I ActivityManager: Start proc 8922:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i15 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:10:53.702  8922  8922 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:10:53.972  8922  8942 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:10:53.995  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:53.996  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.011  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.012  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.018  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.018  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.133  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.133  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.988  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:54.988  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:55.253  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:55.253  8922  8966 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:10:56.838  8871  8904 I ReactNativeJS: 'BADAL', '2s frames 4 level 3 took 83 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:10:57.060  8871  8904 I ReactNativeJS: 'BADAL', '@opaque 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:11:00.096  8871  8904 I ReactNativeJS: 'BADAL', '6s frames 34 level 1 took 17 size 516x976 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:11:05.937  8871  8904 I ReactNativeJS: 'BADAL', '@opaque 12s frames 93 px 55.3.11.255 209.206.201.255 255.218.74.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:11:08.988  8871  8904 I ReactNativeJS: 'BADAL', '15s frames 123 level 1 took 17 size 516x976 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:11:13.240   519  2413 I ActivityManager: Killing 8922:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i15 (adj 0): isolated not needed
+12-29 06:11:15.476  9016  9016 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:11:16.085   519   551 I ActivityManager: Start proc 9080:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i16 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:11:16.102  9080  9080 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:11:16.375  9080  9106 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:11:16.398  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.398  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.429  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.429  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.441  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.441  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.503  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.503  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.514  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.514  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.573  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:16.573  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:17.587  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:17.587  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:17.737  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:17.737  9080  9123 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:19.450  9031  9061 I ReactNativeJS: 'BADAL', '2s frames 5 level 3 took 100 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:11:19.554  9031  9061 I ReactNativeJS: 'BADAL', '@nokick 3s frames 6 px 71.8.20.255 255.109.17.255 198.126.26.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:11:22.495  9031  9061 I ReactNativeJS: 'BADAL', '6s frames 25 level 2 took 100 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:11:28.286  9031  9061 I ReactNativeJS: 'BADAL', '@nokick 12s frames 70 px 55.4.12.255 210.207.201.255 255.225.80.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:11:31.555  9031  9061 I ReactNativeJS: 'BADAL', '15s frames 95 level 2 took 117 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
+12-29 06:11:35.903   519  2418 I ActivityManager: Killing 9080:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i16 (adj 0): isolated not needed
+12-29 06:11:38.109  9172  9172 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-29 06:11:38.817   519   551 I ActivityManager: Start proc 9237:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i17 for  {com.uzairdesign.markhorweather.v2/org.chromium.content.app.SandboxedProcessService0:0}
+12-29 06:11:38.829  9237  9237 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-29 06:11:39.078  9237  9257 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-29 06:11:39.102  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.104  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.126  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.127  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.135  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.138  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.177  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.178  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.242  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:39.242  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:40.104  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:40.105  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:40.386  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:40.386  9237  9281 E chromium: [ERROR:tile_manager.cc(835)] WARNING: tile memory limits exceeded, some content may not draw
+12-29 06:11:41.816  9186  9218 I ReactNativeJS: 'BADAL', '2s frames 5 level 3 took 267 size 860x1627 fur f_clear soft false turn 0.00 0.00 at 412x915 err 0'
+12-29 06:11:42.085  9186  9218 I ReactNativeJS: 'BADAL', '@base 3s frames 6 px 72.8.20.255 253.108.17.255 198.125.24.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:11:45.179  9186  9218 I ReactNativeJS: 'BADAL', '6s frames 27 level 2 took 83 size 688x1302 fur f_clear soft false turn 0.05 0.00 at 412x915 err 0'
+12-29 06:11:51.056  9186  9218 I ReactNativeJS: 'BADAL', '@base 12s frames 72 px 52.4.0.255 205.202.197.255 250.194.57.255 bad  c=206,412 R=210 res=412,779 mix=0.00 css=block{"x":0,"y":78,"width":412.19049072265625,"height":779,"top":78,"right":412.19049072265625,"bottom":857,"left":0}'
+12-29 06:11:54.141  9186  9218 I ReactNativeJS: 'BADAL', '15s frames 96 level 2 took 50 size 688x1302 fur f_clear soft false turn 0.14 0.00 at 412x915 err 0'
